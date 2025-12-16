@@ -1,0 +1,231 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <h2><i class="fas fa-user-plus"></i> Kullanıcı Kaydı</h2>
+            <p>Ders programı yönetim sistemine kayıt olun</p>
+        </div>
+        
+        <form method="post" id="registrationForm">
+            {% csrf_token %}
+            
+            <div class="row">
+                <!-- Sol Kolon -->
+                <div class="col-md-6">
+                    <h5 class="mb-3">Kişisel Bilgiler</h5>
+                    
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                            {{ form.email.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Ad -->
+                    <div class="mb-3">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                            {{ form.first_name.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Soyad -->
+                    <div class="mb-3">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                            {{ form.last_name.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="text-danger small">{{ form.last_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Telefon -->
+                    <div class="mb-3">
+                        <label for="{{ form.phone.id_for_label }}" class="form-label">
+                            {{ form.phone.label }}
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <div class="text-danger small">{{ form.phone.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Unvan - Dropdown -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">
+                            {{ form.title.label }}
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Sağ Kolon -->
+                <div class="col-md-6">
+                    <h5 class="mb-3">Akademik Bilgiler</h5>
+                    
+                    <!-- Akademik Birim -->
+                    <div class="mb-3">
+                        <label for="{{ form.academic_unit.id_for_label }}" class="form-label">
+                            {{ form.academic_unit.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.academic_unit }}
+                        <small class="form-text">Program listesi bu seçime göre güncellenecektir</small>
+                        {% if form.academic_unit.errors %}
+                            <div class="text-danger small">{{ form.academic_unit.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Program (eski Bölüm) -->
+                    <div class="mb-3">
+                        <label for="{{ form.program.id_for_label }}" class="form-label">
+                            {{ form.program.label }}
+                        </label>
+                        {{ form.program }}
+                        <small class="form-text">{{ form.program.help_text }}</small>
+                        {% if form.program.errors %}
+                            <div class="text-danger small">{{ form.program.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Rol -->
+                    <div class="mb-3">
+                        <label for="{{ form.role.id_for_label }}" class="form-label">
+                            {{ form.role.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.role }}
+                        <small class="form-text">
+                            <strong>Program Sorumlusu:</strong> Ders programını düzenleyebilir<br>
+                            <strong>Görüntüleyici:</strong> Sadece görüntüleyebilir, değişiklik önerebilir
+                        </small>
+                        {% if form.role.errors %}
+                            <div class="text-danger small">{{ form.role.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Şifre -->
+                    <div class="mb-3">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label">
+                            {{ form.password1.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <div class="text-danger small">{{ form.password1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Şifre Tekrar -->
+                    <div class="mb-3">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label">
+                            {{ form.password2.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="text-danger small">{{ form.password2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Programlar -->
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h5 class="mb-3">Programlar <span class="text-danger">*</span></h5>
+                    <label class="form-label">{{ form.programs.label }}</label>
+                    <small class="form-text d-block mb-2">{{ form.programs.help_text }}</small>
+                    
+                    <div class="checkbox-list" id="programsCheckboxList">
+                        {% if form.programs %}
+                            {{ form.programs }}
+                        {% else %}
+                            <p class="text-muted">Önce akademik birim seçiniz</p>
+                        {% endif %}
+                    </div>
+                    
+                    {% if form.programs.errors %}
+                        <div class="text-danger small mt-2">{{ form.programs.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Butonlar -->
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus"></i> Kayıt Ol
+                </button>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Giriş Sayfasına Dön
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Akademik birim değiştiğinde programları güncelle
+document.getElementById('id_academic_unit').addEventListener('change', function() {
+    const academicUnitId = this.value;
+    const programSelect = document.getElementById('id_program');
+    const programsCheckboxList = document.getElementById('programsCheckboxList');
+    
+    if (!academicUnitId) {
+        // Birim seçilmemişse temizle
+        programSelect.innerHTML = '<option value="">---------</option>';
+        programsCheckboxList.innerHTML = '<p class="text-muted">Önce akademik birim seçiniz</p>';
+        return;
+    }
+    
+    // AJAX ile programları çek
+    fetch(`/akademik/programs-by-unit/${academicUnitId}/`)
+        .then(response => response.json())
+        .then(data => {
+            // Program dropdown'ını güncelle
+            programSelect.innerHTML = '<option value="">---------</option>';
+            data.programs.forEach(program => {
+                const option = document.createElement('option');
+                option.value = program.id;
+                option.textContent = program.name;
+                programSelect.appendChild(option);
+            });
+            
+            // Checkbox listesini güncelle
+            if (data.programs.length > 0) {
+                let checkboxHtml = '';
+                data.programs.forEach((program, index) => {
+                    checkboxHtml += `
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                   name="programs" value="${program.id}" 
+                                   id="id_programs_${index}">
+                            <label class="form-check-label" for="id_programs_${index}">
+                                ${program.name}
+                            </label>
+                        </div>
+                    `;
+                });
+                programsCheckboxList.innerHTML = checkboxHtml;
+            } else {
+                programsCheckboxList.innerHTML = '<p class="text-muted">Bu birimde kayıtlı program bulunmamaktadır</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            programsCheckboxList.innerHTML = '<p class="text-danger">Programlar yüklenirken hata oluştu</p>';
+        });
+});
+</script>
+{% endblock %}

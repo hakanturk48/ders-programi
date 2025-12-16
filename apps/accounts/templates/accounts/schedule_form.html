@@ -1,0 +1,627 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Admin Benzeri Koyu Tema */
+    body {
+        background: #0f1419;
+        color: #fff;
+    }
+    
+    .admin-header {
+        background: #417690;
+        color: white;
+        padding: 15px 20px;
+        margin: -20px -20px 20px -20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .admin-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: normal;
+    }
+    
+    .admin-header .subtitle {
+        font-size: 13px;
+        opacity: 0.9;
+        margin-top: 5px;
+    }
+    
+    .btn-admin {
+        background: #4a5568;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-admin:hover {
+        background: #5a6678;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-admin-save {
+        background: #70bf2b;
+        font-size: 14px;
+        padding: 12px 30px;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .btn-admin-save:hover {
+        background: #7ecf3b;
+    }
+    
+    .btn-admin-cancel {
+        background: #6c757d;
+        width: 100%;
+        justify-content: center;
+        padding: 10px;
+    }
+    
+    .form-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0 20px;
+    }
+    
+    .info-banner {
+        background: #1a1f2b;
+        border-left: 4px solid #417690;
+        padding: 12px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+    
+    .info-banner strong {
+        color: #79aec8;
+    }
+    
+    .form-section {
+        background: #1a1f2b;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    
+    .form-section-header {
+        background: #2d3748;
+        padding: 12px 20px;
+        border-bottom: 2px solid #4a5568;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #e5e7eb;
+    }
+        justify-content: space-between;
+    }
+    
+    .form-section-header .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    /* Boş Derslik Ara Butonu */
+    .classroom-search-link {
+        background: #44b78b;
+        color: #fff !important;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 400;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-left: auto;
+    }
+    
+    .classroom-search-link:hover {
+        background: #2e9a6f;
+        color: #fff !important;
+        text-decoration: none;
+    }
+    
+    .classroom-search-link:before {
+        content: "\002B";
+        font-size: 14px;
+        font-weight: bold;
+    }
+    
+    
+    /* Django Mavi Tonlarında Section Renkleri */
+    .section-course .form-section-header {
+        background: #417690;
+        border-bottom: 2px solid #2c5263;
+    }
+    
+    .section-period .form-section-header {
+        background: #79aec8;
+        border-bottom: 2px solid #5a8ca8;
+    }
+    
+    .section-time .form-section-header {
+        background: #205067;
+        border-bottom: 2px solid #163a4a;
+    }
+    
+    .section-location .form-section-header {
+        background: #44b78b;
+        border-bottom: 2px solid #2e9a6f;
+    }
+    
+    .form-section-header i {
+        color: #79aec8;
+    }
+    
+    .form-section-body {
+        padding: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        color: #8b92a1;
+        margin-bottom: 6px;
+        font-weight: 500;
+    }
+    
+    .form-group label .required {
+        color: #dc3545;
+        margin-left: 2px;
+    }
+    
+    .form-control,
+    .form-select {
+        width: 100%;
+        background: #2d3748;
+        border: 1px solid #4a5568;
+        color: white;
+        padding: 10px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    
+    .form-control:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: #79aec8;
+        background: #323d4d;
+    }
+    
+    .form-control::placeholder {
+        color: #6c757d;
+    }
+    
+    .form-text {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    .row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .col {
+        flex: 1;
+    }
+    
+    .alert-warning {
+        background: #332701;
+        border: 1px solid #997404;
+        border-left: 4px solid #ffc107;
+        color: #ffecb3;
+        padding: 12px 20px;
+        border-radius: 4px;
+        margin: 20px 0;
+        font-size: 13px;
+    }
+    
+    .alert-warning i {
+        color: #ffc107;
+        margin-right: 8px;
+    }
+    
+    .button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 30px;
+    }
+    
+    /* Select2 Dark Theme Override */
+    .select2-container--default .select2-selection--single {
+        background: #2d3748 !important;
+        border: 1px solid #4a5568 !important;
+        color: white !important;
+        height: 42px !important;
+        border-radius: 4px !important;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: white !important;
+        line-height: 40px !important;
+        padding-left: 12px !important;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+    }
+    
+    .select2-dropdown {
+        background: #2d3748 !important;
+        border: 1px solid #4a5568 !important;
+    }
+    
+    .select2-search--dropdown .select2-search__field {
+        background: #1a1f2b !important;
+        border: 1px solid #4a5568 !important;
+        color: white !important;
+    }
+    
+    .select2-results__option {
+        background: #2d3748 !important;
+        color: white !important;
+    }
+    
+    .select2-results__option--highlighted {
+        background: #417690 !important;
+    }
+</style>
+
+<div class="admin-header">
+    <div>
+        <h2>
+            <i class="fas fa-calendar-plus"></i>
+            {% if is_create %}Yeni Ders Programı Ekle{% else %}Ders Programı Düzenle{% endif %}
+        </h2>
+        <div class="subtitle">
+            <strong>{{ program.name }}</strong> - {{ program.academic_unit.name }}
+        </div>
+    </div>
+    <div>
+        <a href="{% url 'accounts:schedule_list' program.id %}" class="btn-admin">
+            <i class="fas fa-arrow-left"></i> Geri
+        </a>
+    </div>
+</div>
+
+<div class="form-container">
+    <!-- Form -->
+    <form method="post" id="scheduleForm">
+        {% csrf_token %}
+        
+        <!-- Ders Şubesi Seçimi -->
+        <div class="form-section section-course">
+            <div class="form-section-header">
+                <i class="fas fa-book"></i>
+                <span>Ders Şubesi Seçimi</span>
+                <span style="color: #dc3545;">*</span>
+            </div>
+            <div class="form-section-body">
+                <div class="form-group">
+                    <label>Ders Şubesi <span class="required">*</span></label>
+                    <select name="course_section" class="form-select course-section-select" required>
+                        <option value="">-- Ders Şubesi Seçiniz --</option>
+                        {% for section in course_sections %}
+                        <option value="{{ section.id }}" 
+                                {% if schedule.course_section.id == section.id %}selected{% endif %}>
+                            {{ section.course.code }} - {{ section.course.name }} 
+                            (Şube: {{ section.section_name }}) - 
+                            {{ section.instructor.get_full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <small class="form-text">Ders kodu, ders adı, şube ve öğretim elemanı</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Akademik Dönem -->
+        <div class="form-section section-period">
+            <div class="form-section-header">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Akademik Dönem</span>
+                <span style="color: #dc3545;">*</span>
+            </div>
+            <div class="form-section-body">
+                <div class="form-group">
+                    <label>Akademik Dönem <span class="required">*</span></label>
+                    <select name="academic_period" class="form-select" required>
+                        <option value="">-- Akademik Dönem Seçiniz --</option>
+                        {% for period in academic_periods %}
+                        <option value="{{ period.id }}" 
+                                {% if schedule.academic_period.id == period.id %}selected{% endif %}>
+                            {{ period.year }} - {{ period.get_semester_display }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zaman Bilgileri -->
+        <div class="form-section section-time">
+            <div class="form-section-header">
+                <i class="fas fa-clock"></i>
+                <span>Zaman Bilgileri</span>
+                <span style="color: #dc3545;">*</span>
+            </div>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Gün <span class="required">*</span></label>
+                            <select name="day" class="form-select" required>
+                                <option value="">-- Gün Seçiniz --</option>
+                                <option value="PAZARTESI" {% if schedule.day == 'PAZARTESI' %}selected{% endif %}>Pazartesi</option>
+                                <option value="SALI" {% if schedule.day == 'SALI' %}selected{% endif %}>Salı</option>
+                                <option value="CARSAMBA" {% if schedule.day == 'CARSAMBA' %}selected{% endif %}>Çarşamba</option>
+                                <option value="PERSEMBE" {% if schedule.day == 'PERSEMBE' %}selected{% endif %}>Perşembe</option>
+                                <option value="CUMA" {% if schedule.day == 'CUMA' %}selected{% endif %}>Cuma</option>
+                                <option value="CUMARTESI" {% if schedule.day == 'CUMARTESI' %}selected{% endif %}>Cumartesi</option>
+                                <option value="PAZAR" {% if schedule.day == 'PAZAR' %}selected{% endif %}>Pazar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Başlama Saati <span class="required">*</span></label>
+                            <select name="start_time" class="form-select" required>
+                                <option value="">-- Başlama Saati --</option>
+                                {% for time in start_times %}
+                                <option value="{{ time }}" 
+                                        {% if schedule.start_time|time:"H:i" == time %}selected{% endif %}>
+                                    {{ time }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Bitiş Saati <span class="required">*</span></label>
+                            <select name="end_time" class="form-select" required>
+                                <option value="">-- Bitiş Saati --</option>
+                                {% for time in end_times %}
+                                <option value="{{ time }}" 
+                                        {% if schedule.end_time|time:"H:i" == time %}selected{% endif %}>
+                                    {{ time }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mekan Bilgileri -->
+        <div class="form-section section-location">
+            <div class="form-section-header">
+                <div class="header-left">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Mekan Bilgileri</span>
+                <span style="color: #dc3545;">*</span>
+                </div>
+                <a href="/reports/classroom-availability/?next={{ request.path|urlencode }}" class="classroom-search-link" target="_blank">Boş Derslik Ara</a>
+            </div>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Kampüs <span class="required">*</span></label>
+                            <select name="campus" class="form-select" id="campusSelect" required>
+                                <option value="">-- Kampüs Seçiniz --</option>
+                                {% for campus in campuses %}
+                                <option value="{{ campus.id }}" 
+                                        {% if schedule.campus.id == campus.id %}selected{% endif %}>
+                                    {{ campus.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Bina <span class="required">*</span></label>
+                            <select name="building" class="form-select" id="buildingSelect" required>
+                                <option value="">-- Önce Kampüs Seçin --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>Derslik <span class="required">*</span></label>
+                            <select name="classroom" class="form-select" id="classroomSelect" required>
+                                <option value="">-- Önce Bina Seçin --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Uyarı Mesajı -->
+        <div class="alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Dikkat:</strong> 
+            Kaydetmeden önce derslik, öğretim elemanı ve öğrenci çakışması kontrolü yapılacaktır.
+        </div>
+
+        <!-- Butonlar -->
+        <div class="button-group">
+            <button type="submit" class="btn-admin btn-admin-save">
+                <i class="fas fa-save"></i>
+                {% if is_create %}Kaydet{% else %}Güncelle{% endif %}
+            </button>
+            <a href="{% url 'accounts:schedule_list' program.id %}" 
+               class="btn-admin btn-admin-cancel">
+                <i class="fas fa-times"></i> İptal
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<!-- jQuery & Select2 JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    // Select2 initialization
+    $('.course-section-select').select2({
+        placeholder: '-- Ders şubesi seçiniz --',
+        allowClear: true,
+        width: '100%'
+    });
+
+    // Tüm bina ve derslikleri sakla (JSON'dan)
+    const allBuildings = {{ buildings|safe }};
+    const allClassrooms = {{ classrooms|safe }};
+
+    // Kampüs değişince binaları filtrele
+    $('#campusSelect').on('change', function() {
+        const campusId = parseInt($(this).val());
+        const buildingSelect = $('#buildingSelect');
+        const classroomSelect = $('#classroomSelect');
+        
+        // Reset
+        buildingSelect.html('<option value="">-- Bina Seçiniz --</option>');
+        classroomSelect.html('<option value="">-- Önce Bina Seçin --</option>');
+        
+        if (campusId) {
+            // Binaları filtrele
+            const filteredBuildings = allBuildings.filter(b => b.campus_id === campusId);
+            
+            if (filteredBuildings.length > 0) {
+                filteredBuildings.forEach(function(building) {
+                    buildingSelect.append(
+                        $('<option></option>')
+                            .val(building.id)
+                            .text(building.name)
+                    );
+                });
+            } else {
+                buildingSelect.html('<option value="">Bu kampüste bina yok</option>');
+            }
+        }
+    });
+
+    // Bina değişince derslikleri filtrele
+    $('#buildingSelect').on('change', function() {
+        const buildingId = parseInt($(this).val());
+        const classroomSelect = $('#classroomSelect');
+        
+        // Reset
+        classroomSelect.html('<option value="">-- Derslik Seçiniz --</option>');
+        
+        if (buildingId) {
+            // Derslikleri filtrele
+            const filteredClassrooms = allClassrooms.filter(c => c.building_id === buildingId);
+            
+            if (filteredClassrooms.length > 0) {
+                filteredClassrooms.forEach(function(classroom) {
+                    classroomSelect.append(
+                        $('<option></option>')
+                            .val(classroom.id)
+                            .text(`${classroom.name} (Kapasite: ${classroom.capacity})`)
+                    );
+                });
+            } else {
+                classroomSelect.html('<option value="">Bu binada derslik yok</option>');
+            }
+        }
+    });
+
+    // Form validation
+    $('#scheduleForm').on('submit', function(e) {
+        const startTime = $('select[name="start_time"]').val();
+        const endTime = $('select[name="end_time"]').val();
+        
+        if (!startTime || !endTime) {
+            e.preventDefault();
+            alert('Lütfen başlama ve bitiş saatlerini seçiniz.');
+            return false;
+        }
+    });
+    
+    // Edit modunda mevcut kampüs seçili ise binaları yükle
+    {% if not is_create and schedule.campus %}
+    $('#campusSelect').val('{{ schedule.campus.id }}').trigger('change');
+    
+    // Bina yüklendikten sonra seçili binayı işaretle
+    setTimeout(function() {
+        $('#buildingSelect').val('{{ schedule.building.id }}').trigger('change');
+        
+        // Derslik yüklendikten sonra seçili dersliği işaretle
+        setTimeout(function() {
+            $('#classroomSelect').val('{{ schedule.classroom.id }}');
+        }, 100);
+    }, 100);
+    {% endif %}
+    
+    // ✅ URL'den derslik parametrelerini al ve form doldur
+    function fillClassroomFromURL() {
+        var urlParams = new URLSearchParams(window.location.search);
+        var campusId = urlParams.get('campus');
+        var buildingId = urlParams.get('building');
+        var classroomId = urlParams.get('classroom');
+        
+        if (campusId && buildingId && classroomId) {
+            console.log('🎯 Derslik parametreleri bulundu:', {campus: campusId, building: buildingId, classroom: classroomId});
+            
+            setTimeout(function() {
+                $('#campusSelect').val(campusId).trigger('change');
+                
+                setTimeout(function() {
+                    $('#buildingSelect').val(buildingId).trigger('change');
+                    
+                    setTimeout(function() {
+                        $('#classroomSelect').val(classroomId);
+                        console.log('✅ Derslik bilgileri otomatik dolduruldu');
+                        
+                        var message = $('<div class="alert-warning" style="background: #0f5132; border-color: #0a3622; color: #d1e7dd;"><i class="fas fa-check-circle"></i> <strong>✅ Derslik otomatik seçildi!</strong></div>');
+                        $('.form-container').prepend(message);
+                        setTimeout(function() { message.fadeOut(); }, 3000);
+                    }, 500);
+                }, 500);
+            }, 500);
+        }
+    }
+    
+    fillClassroomFromURL();
+});
+</script>
+{% endblock %}

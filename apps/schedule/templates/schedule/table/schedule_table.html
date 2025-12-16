@@ -1,0 +1,1058 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% load schedule_tags %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .schedule-container {
+        padding: 20px;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+    
+    .schedule-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .schedule-header h2 {
+        margin: 0;
+        color: #417690;
+    }
+    
+    /* ✅ FIX: Alt yazı daha koyu ve kalın */
+    .schedule-header p {
+        margin: 5px 0 0 0;
+        color: #333 !important;
+        font-weight: 600;
+        font-size: 15px;
+    }
+    
+    .filters {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    /* ✅ FIX: Dropdown genişliği ve metin sarmalama */
+    .filters select {
+        padding: 8px 12px;
+        border: 2px solid #417690;
+        border-radius: 4px;
+        font-size: 13px;  /* ✅ 14px'den 13px'e küçültüldü */
+        min-width: 280px;  /* ✅ 250px'den 280px'e artırıldı */
+        max-width: 400px;  /* ✅ 350px'den 400px'e artırıldı */
+        white-space: nowrap;  /* ✅ normal'den nowrap'e değiştirildi */
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* ✅ FIX: Option genişliği */
+    .filters select option {
+        padding: 8px;
+        white-space: normal;  /* ✅ Option'da wrap olsun */
+    }
+    
+    .filters label {
+        font-weight: 700;  /* ✅ 600'den 700'e */
+        white-space: nowrap;
+        color: #222;  /* ✅ Koyu renk eklendi */
+        font-size: 14px;
+    }
+    
+    .day-section {
+        margin-bottom: 40px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .day-header {
+        background: #417690;
+        color: white;
+        padding: 15px 20px;
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .schedule-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .schedule-table th {
+        background: #f5f5f5;
+        padding: 12px 8px;
+        text-align: center;
+        font-weight: 700;  /* ✅ 600'den 700'e artırıldı */
+        border: 1px solid #ddd;
+        font-size: 14px;
+        color: #222;  /* ✅ Koyu renk eklendi */
+    }
+    
+    .schedule-table th:first-child {
+        width: 120px;
+    }
+    
+    .schedule-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        vertical-align: top;
+        min-height: 80px;
+        position: relative;
+    }
+    
+    .time-slot {
+        background: #f9f9f9;
+        font-weight: 700;  /* ✅ 600'den 700'e */
+        text-align: center;
+        font-size: 13px;
+        color: #222;  /* ✅ #555'den #222'ye */
+    }
+    
+    .schedule-cell {
+        min-height: 60px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    
+    .schedule-cell:empty::before {
+        content: '';
+        display: block;
+        height: 60px;
+    }
+    
+    .schedule-cell:hover:not(.time-slot) {
+        background-color: #f8f9fa;
+    }
+    
+    /* Ders kartı */
+    .schedule-card {
+        background: #e3f2fd;
+        border-left: 4px solid #2196F3;
+        padding: 8px 10px 8px 20px;
+        margin-bottom: 6px;
+        border-radius: 4px;
+        font-size: 12px;
+        transition: all 0.2s;
+        cursor: move;
+        user-select: none;
+        position: relative;
+    }
+    
+    .schedule-card::before {
+        content: '⋮⋮';
+        position: absolute;
+        left: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(0,0,0,0.3);
+        font-size: 14px;
+        letter-spacing: -2px;
+    }
+    
+    .schedule-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        transform: translateY(-2px);
+    }
+    
+    .schedule-card:active {
+        cursor: grabbing;
+    }
+    
+    .schedule-card:last-child {
+        margin-bottom: 0;
+    }
+    
+    .schedule-card.zorunlu {
+        background: #e3f2fd;
+        border-left-color: #2196F3;
+    }
+    
+    .schedule-card.secmeli {
+        background: #e8f5e9;
+        border-left-color: #4caf50;
+    }
+    
+    .schedule-card.multi-section {
+        background: #fff3e0;
+        border-left-color: #ff9800;
+        border-left-style: dashed;
+    }
+    
+    .schedule-card.online {
+        background: #f3e5f5;
+        border-left-color: #9c27b0;
+    }
+    
+    .course-code {
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 2px;
+        font-size: 13px;
+    }
+    
+    .course-name {
+        color: #555;
+        margin-bottom: 4px;
+        font-size: 11px;
+        line-height: 1.3;
+    }
+    
+    .course-instructor {
+        color: #666;
+        font-size: 11px;
+        margin-bottom: 2px;
+    }
+    
+    .course-classroom {
+        color: #888;
+        font-size: 10px;
+        font-style: italic;
+    }
+    
+    .course-badges {
+        display: flex;
+        gap: 4px;
+        margin-top: 4px;
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 9px;
+        font-weight: 600;
+    }
+    
+    .badge-online {
+        background: #9c27b0;
+        color: white;
+    }
+    
+    .badge-load-reset {
+        background: #ff9800;
+        color: white;
+    }
+    
+    .drag-over {
+        background-color: #e3f2fd !important;
+        border: 2px dashed #2196F3 !important;
+    }
+    
+    .dragging {
+        opacity: 0.5;
+    }
+    
+    #toast-container {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 9999;
+    }
+    
+    .actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary {
+        background: #417690;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #2e5568;
+    }
+    
+    .btn-success {
+        background: #4caf50;
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    /* MODAL STYLES */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.5);
+    }
+    
+    .modal.show {
+        display: block;
+    }
+    
+    .modal-dialog {
+        position: relative;
+        width: auto;
+        max-width: 750px; /* ✅ 600px'den 750px'e artırıldı */
+        margin: 50px auto;
+    }
+    
+    .modal-content {
+        background-color: #fefefe;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        animation: modalFadeIn 0.3s;
+    }
+    
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .modal-header {
+        padding: 20px;
+        background-color: #417690;
+        color: white;
+        border-radius: 8px 8px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .modal-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+    }
+    
+    .modal-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 28px;
+        cursor: pointer;
+        line-height: 1;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+    }
+    
+    .modal-close:hover {
+        opacity: 0.7;
+    }
+    
+    .modal-body {
+        padding: 25px;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    
+    .modal-footer {
+        padding: 15px 20px;
+        background-color: #f8f9fa;
+        border-radius: 0 0 8px 8px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+    }
+    
+    /* ✅ FIX: Form control düzeltmeleri */
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 13px; /* 14px'den 13px'e */
+        border: 2px solid #ddd;
+        border-radius: 4px;
+        transition: border-color 0.2s;
+        box-sizing: border-box; /* ✅ Eklendi */
+    }
+    
+    /* ✅ FIX: Select için özel stil */
+    select.form-control {
+        width: 100% !important;
+        max-width: 100%;
+        white-space: normal;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        height: auto;
+        min-height: 42px;
+    }
+    
+    /* ✅ FIX: Option için */
+    .form-control option {
+        white-space: normal;
+        padding: 8px 4px;
+        line-height: 1.4;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #417690;
+    }
+    
+    .form-control:disabled {
+        background-color: #f5f5f5;
+        cursor: not-allowed;
+    }
+    
+    .form-text {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+        color: #6c757d;
+    }
+    
+    .btn-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-danger:hover {
+        background-color: #c82333;
+    }
+    
+    .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .loading-spinner.show {
+        display: block;
+    }
+    
+    .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #417690;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    @media print {
+        .schedule-header .filters,
+        .actions,
+        .btn,
+        .schedule-card::before {
+            display: none !important;
+        }
+        
+        .schedule-card {
+            cursor: default !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="schedule-container">
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+    
+    <!-- Başlık ve Filtreler -->
+    <div class="schedule-header">
+        <div>
+            <h2>{{ program.name }}</h2>
+            <p>{{ program.academic_unit.name }}</p>
+        </div>
+        
+        <div class="filters">
+            <label for="period-filter">Akademik Dönem:</label>
+            <select id="period-filter" onchange="window.location.href='?period=' + this.value">
+                {% for period in academic_periods %}
+                <option value="{{ period.id }}" {% if period.id == academic_period.id %}selected{% endif %}>
+                    {{ period }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <!-- Her gün için tablo -->
+    {% for day in days %}
+    <div class="day-section">
+        <h3 class="day-header">{{ day }}</h3>
+        
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th>Saat</th>
+                    <th>1. Sınıf</th>
+                    <th>2. Sınıf</th>
+                    <th>3. Sınıf</th>
+                    <th>4. Sınıf</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for time_slot in time_slots %}
+                <tr>
+                    <td class="time-slot">{{ time_slot }}</td>
+                    
+                    {% for class_num in class_levels %}
+                    <td class="schedule-cell" 
+                        data-day="{{ day }}" 
+                        data-start-time="{{ time_slot|slice:':5' }}"
+                        data-class-level="{{ class_num }}">
+                        
+                        {% for course in table_data|get_item:day|get_item:time_slot|get_item:class_num %}
+                        <div class="schedule-card {% if course.reset_load %}multi-section{% endif %} {% if course.is_online %}online{% endif %} {{ course.course_type|lower }}"
+                             draggable="true"
+                             data-schedule-id="{{ course.id }}">
+                            <div class="course-code">
+                                {{ course.code }}{% if course.section %}-{{ course.section }}{% endif %}
+                            </div>
+                            <div class="course-name">{{ course.name }}</div>
+                            <div class="course-instructor">{{ course.instructor }}</div>
+                            <div class="course-classroom">{{ course.building }} - {{ course.classroom }}</div>
+                            
+                            <div class="course-badges">
+                                {% if course.is_online %}
+                                <span class="badge badge-online">ONLINE</span>
+                                {% endif %}
+                                {% if course.reset_load %}
+                                <span class="badge badge-load-reset">Yük Sıfır</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+    
+    <!-- Aksiyonlar -->
+    <div class="actions">
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">
+            ← Ana Sayfa
+        </a>
+        <button onclick="window.print()" class="btn btn-primary">
+            🖨️ Yazdır
+        </button>
+    </div>
+</div>
+
+<!-- MODAL: Ders Ekle/Düzenle -->
+<div id="scheduleModal" class="modal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Ders Programı Ekle</h5>
+                <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner"></div>
+                    <p>Yükleniyor...</p>
+                </div>
+                
+                <form id="scheduleForm" style="display: none;">
+                    <input type="hidden" id="scheduleId" value="">
+                    <input type="hidden" id="academicUnit" value="{{ program.academic_unit.id }}">
+                    <input type="hidden" id="program" value="{{ program.id }}">
+                    <input type="hidden" id="academicPeriod" value="{{ academic_period.id }}">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="courseSection">Ders Şubesi *</label>
+                        <select class="form-control" id="courseSection" required>
+                            <option value="">Ders seçin...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="day">Gün *</label>
+                        <select class="form-control" id="day" required>
+                            <option value="">Gün seçin...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="startTime">Başlangıç Saati *</label>
+                        <select class="form-control" id="startTime" required>
+                            <option value="">Saat seçin...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="endTime">Bitiş Saati *</label>
+                        <select class="form-control" id="endTime" required>
+                            <option value="">Saat seçin...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="campus">Kampüs *</label>
+                        <select class="form-control" id="campus" required>
+                            <option value="">Kampüs seçin...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="building">Bina *</label>
+                        <select class="form-control" id="building" required disabled>
+                            <option value="">Önce kampüs seçin...</option>
+                        </select>
+                        <small class="form-text">Kampüs seçtikten sonra aktif olur</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="classroom">Derslik *</label>
+                        <select class="form-control" id="classroom" required disabled>
+                            <option value="">Önce bina seçin...</option>
+                        </select>
+                        <small class="form-text">Bina seçtikten sonra aktif olur</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <div>
+                    <button type="button" class="btn btn-danger" id="deleteBtn" style="display: none;" onclick="deleteSchedule()">
+                        🗑️ Sil
+                    </button>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                        İptal
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="saveSchedule()">
+                        💾 Kaydet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+// Global Variables
+const csrftoken = getCookie('csrftoken');
+const PROGRAM_ID = {{ program.id }};
+const PERIOD_ID = {{ academic_period.id }};
+let formData = null;
+let draggedElement = null;
+let draggedScheduleId = null;
+let isEditMode = false;
+
+// CSRF Token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Toast Notifications
+function showToast(message, type = 'success') {
+    const toastContainer = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-dismissible fade show`;
+    toast.style.cssText = 'min-width: 300px; margin-bottom: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);';
+    toast.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    toastContainer.appendChild(toast);
+    setTimeout(() => toast.remove(), 5000);
+}
+
+// Load Form Data
+async function loadFormData() {
+    if (formData) return formData;
+    
+    try {
+        const response = await fetch(`/program/api/form-data/?program_id=${PROGRAM_ID}&period_id=${PERIOD_ID}`);
+        if (!response.ok) throw new Error('Form verileri yüklenemedi');
+        formData = await response.json();
+        return formData;
+    } catch (error) {
+        showToast('❌ Form verileri yüklenirken hata: ' + error.message, 'danger');
+        return null;
+    }
+}
+
+// Populate Form Dropdowns
+function populateFormDropdowns(data, selectedDay = '', selectedStartTime = '') {
+    const courseSectionSelect = document.getElementById('courseSection');
+    courseSectionSelect.innerHTML = '<option value="">Ders seçin...</option>';
+    data.course_sections.forEach(cs => {
+        courseSectionSelect.innerHTML += `<option value="${cs.id}">${cs.display}</option>`;
+    });
+    
+    const daySelect = document.getElementById('day');
+    daySelect.innerHTML = '<option value="">Gün seçin...</option>';
+    data.days.forEach(d => {
+        const selected = d.value === selectedDay ? 'selected' : '';
+        daySelect.innerHTML += `<option value="${d.value}" ${selected}>${d.label}</option>`;
+    });
+    
+    const startTimeSelect = document.getElementById('startTime');
+    startTimeSelect.innerHTML = '<option value="">Saat seçin...</option>';
+    data.start_times.forEach(t => {
+        const selected = t.value === selectedStartTime ? 'selected' : '';
+        startTimeSelect.innerHTML += `<option value="${t.value}" ${selected}>${t.label}</option>`;
+    });
+    
+    const endTimeSelect = document.getElementById('endTime');
+    endTimeSelect.innerHTML = '<option value="">Saat seçin...</option>';
+    data.end_times.forEach(t => {
+        endTimeSelect.innerHTML += `<option value="${t.value}">${t.label}</option>`;
+    });
+    
+    const campusSelect = document.getElementById('campus');
+    campusSelect.innerHTML = '<option value="">Kampüs seçin...</option>';
+    data.campuses.forEach(c => {
+        campusSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+    });
+    
+    window.allBuildings = data.buildings;
+    window.allClassrooms = data.classrooms;
+}
+
+// Campus Change Handler
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('campus').addEventListener('change', function() {
+        const campusId = parseInt(this.value);
+        const buildingSelect = document.getElementById('building');
+        const classroomSelect = document.getElementById('classroom');
+        
+        if (!campusId) {
+            buildingSelect.innerHTML = '<option value="">Önce kampüs seçin...</option>';
+            buildingSelect.disabled = true;
+            classroomSelect.innerHTML = '<option value="">Önce bina seçin...</option>';
+            classroomSelect.disabled = true;
+            return;
+        }
+        
+        const buildings = window.allBuildings.filter(b => b.campus_id === campusId);
+        buildingSelect.innerHTML = '<option value="">Bina seçin...</option>';
+        buildings.forEach(b => {
+            buildingSelect.innerHTML += `<option value="${b.id}">${b.name}</option>`;
+        });
+        buildingSelect.disabled = false;
+        
+        classroomSelect.innerHTML = '<option value="">Önce bina seçin...</option>';
+        classroomSelect.disabled = true;
+    });
+    
+    document.getElementById('building').addEventListener('change', function() {
+        const buildingId = parseInt(this.value);
+        const classroomSelect = document.getElementById('classroom');
+        
+        if (!buildingId) {
+            classroomSelect.innerHTML = '<option value="">Önce bina seçin...</option>';
+            classroomSelect.disabled = true;
+            return;
+        }
+        
+        const classrooms = window.allClassrooms.filter(c => c.building_id === buildingId);
+        classroomSelect.innerHTML = '<option value="">Derslik seçin...</option>';
+        classrooms.forEach(c => {
+            classroomSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        });
+        classroomSelect.disabled = false;
+    });
+});
+
+// Open Modal for Adding
+async function openAddModal(cell) {
+    isEditMode = false;
+    document.getElementById('modalTitle').textContent = 'Yeni Ders Programı Ekle';
+    document.getElementById('deleteBtn').style.display = 'none';
+    document.getElementById('scheduleId').value = '';
+    
+    document.getElementById('loadingSpinner').classList.add('show');
+    document.getElementById('scheduleForm').style.display = 'none';
+    document.getElementById('scheduleModal').classList.add('show');
+    
+    const data = await loadFormData();
+    if (!data) {
+        closeModal();
+        return;
+    }
+    
+    const day = cell.dataset.day;
+    const startTime = cell.dataset.startTime;
+    populateFormDropdowns(data, day, startTime);
+    
+    document.getElementById('loadingSpinner').classList.remove('show');
+    document.getElementById('scheduleForm').style.display = 'block';
+}
+
+// Open Modal for Editing
+async function openEditModal(card) {
+    isEditMode = true;
+    const scheduleId = card.dataset.scheduleId;
+    
+    document.getElementById('modalTitle').textContent = 'Ders Programı Düzenle';
+    document.getElementById('deleteBtn').style.display = 'block';
+    document.getElementById('scheduleId').value = scheduleId;
+    
+    document.getElementById('loadingSpinner').classList.add('show');
+    document.getElementById('scheduleForm').style.display = 'none';
+    document.getElementById('scheduleModal').classList.add('show');
+    
+    const [data, scheduleDetail] = await Promise.all([
+        loadFormData(),
+        fetch(`/program/api/schedules/${scheduleId}/detail/`).then(r => r.json())
+    ]);
+    
+    if (!data || !scheduleDetail) {
+        closeModal();
+        return;
+    }
+    
+    populateFormDropdowns(data);
+    
+    document.getElementById('courseSection').value = scheduleDetail.course_section;
+    document.getElementById('day').value = scheduleDetail.day;
+    document.getElementById('startTime').value = scheduleDetail.start_time;
+    document.getElementById('endTime').value = scheduleDetail.end_time;
+    document.getElementById('campus').value = scheduleDetail.campus;
+    
+    document.getElementById('campus').dispatchEvent(new Event('change'));
+    setTimeout(() => {
+        document.getElementById('building').value = scheduleDetail.building;
+        document.getElementById('building').dispatchEvent(new Event('change'));
+        setTimeout(() => {
+            document.getElementById('classroom').value = scheduleDetail.classroom;
+        }, 100);
+    }, 100);
+    
+    document.getElementById('loadingSpinner').classList.remove('show');
+    document.getElementById('scheduleForm').style.display = 'block';
+}
+
+// Close Modal
+function closeModal() {
+    document.getElementById('scheduleModal').classList.remove('show');
+    document.getElementById('scheduleForm').reset();
+}
+
+// Save Schedule
+async function saveSchedule() {
+    const form = document.getElementById('scheduleForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    const scheduleId = document.getElementById('scheduleId').value;
+    const data = {
+        academic_unit: parseInt(document.getElementById('academicUnit').value),
+        program: parseInt(document.getElementById('program').value),
+        course_section: parseInt(document.getElementById('courseSection').value),
+        academic_period: parseInt(document.getElementById('academicPeriod').value),
+        day: document.getElementById('day').value,
+        start_time: document.getElementById('startTime').value,
+        end_time: document.getElementById('endTime').value,
+        campus: parseInt(document.getElementById('campus').value),
+        building: parseInt(document.getElementById('building').value),
+        classroom: parseInt(document.getElementById('classroom').value),
+    };
+    
+    const url = isEditMode 
+        ? `/program/api/schedules/${scheduleId}/update/`
+        : `/program/api/schedules/create/`;
+    
+    const method = isEditMode ? 'PUT' : 'POST';
+    
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('✅ ' + result.message, 'success');
+            closeModal();
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            const errorMsg = result.error || JSON.stringify(result);
+            showToast('❌ ' + errorMsg, 'danger');
+        }
+    } catch (error) {
+        showToast('❌ Bir hata oluştu: ' + error.message, 'danger');
+    }
+}
+
+// Delete Schedule
+async function deleteSchedule() {
+    const scheduleId = document.getElementById('scheduleId').value;
+    
+    if (!confirm('Bu dersi silmek istediğinize emin misiniz?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/program/api/schedules/${scheduleId}/delete/`, {
+            method: 'DELETE',
+            headers: {'X-CSRFToken': csrftoken}
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('✅ ' + result.message, 'success');
+            closeModal();
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('❌ ' + result.error, 'danger');
+        }
+    } catch (error) {
+        showToast('❌ Bir hata oluştu: ' + error.message, 'danger');
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDragDrop();
+    initializeCellClick();
+});
+
+// Drag & Drop
+function initializeDragDrop() {
+    const scheduleCards = document.querySelectorAll('.schedule-card');
+    
+    scheduleCards.forEach(card => {
+        card.addEventListener('dragstart', function(e) {
+            draggedElement = this;
+            draggedScheduleId = this.dataset.scheduleId;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+        
+        card.addEventListener('dragend', function(e) {
+            this.classList.remove('dragging');
+        });
+    });
+    
+    const cells = document.querySelectorAll('.schedule-cell');
+    
+    cells.forEach(cell => {
+        cell.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            this.classList.add('drag-over');
+        });
+        
+        cell.addEventListener('dragleave', function(e) {
+            this.classList.remove('drag-over');
+        });
+        
+        cell.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            if (draggedElement) handleDrop(this);
+        });
+    });
+}
+
+function handleDrop(targetCell) {
+    const newDay = targetCell.dataset.day;
+    const newStartTime = targetCell.dataset.startTime;
+    
+    fetch('/program/api/schedules/move/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify({
+            schedule_id: parseInt(draggedScheduleId),
+            new_day: newDay,
+            new_start_time: newStartTime
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('✅ ' + data.message, 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('❌ ' + data.error, 'danger');
+        }
+    })
+    .catch(error => {
+        showToast('❌ Bir hata oluştu: ' + error, 'danger');
+    });
+}
+
+// Cell Click
+function initializeCellClick() {
+    const cells = document.querySelectorAll('.schedule-cell');
+    
+    cells.forEach(cell => {
+        cell.addEventListener('click', function(e) {
+            const card = e.target.closest('.schedule-card');
+            if (card) {
+                openEditModal(card);
+            } else if (e.target.classList.contains('schedule-cell')) {
+                openAddModal(this);
+            }
+        });
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .program-list-container {
+        padding: 40px 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .program-list-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .program-list-header h1 {
+        color: #417690;
+        margin-bottom: 10px;
+    }
+    
+    /* ✅ YENİ: Header action butonları */
+    .header-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary {
+        background: #417690;
+        color: white;
+        border: 2px solid #417690;
+    }
+    
+    .btn-primary:hover {
+        background: #2e5568;
+        border-color: #2e5568;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .btn-outline {
+        background: white;
+        color: #417690;
+        border: 2px solid #417690;
+    }
+    
+    .btn-outline:hover {
+        background: #417690;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .program-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .program-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .program-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        transform: translateY(-4px);
+    }
+    
+    .program-card h3 {
+        color: #417690;
+        margin: 0 0 10px 0;
+        font-size: 18px;
+    }
+    
+    .program-card p {
+        color: #666;
+        margin: 5px 0;
+        font-size: 14px;
+    }
+    
+    .program-card .code {
+        display: inline-block;
+        background: #e3f2fd;
+        color: #2196F3;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="program-list-container">
+    <div class="program-list-header">
+        <h1>Ders Programları</h1>
+        <p>Görüntülemek istediğiniz programı seçin</p>
+        
+        <!-- ✅ YENİ: Action Butonları -->
+        <div class="header-actions">
+            <a href="/admin/schedule/schedule/" class="btn btn-outline">
+                ⚙️ Ders Programı Yönetimi
+            </a>
+            <a href="/admin/schedule/schedule/add/" class="btn btn-primary">
+                ➕ Ders Programı Ekle
+            </a>
+        </div>
+    </div>
+    
+    <div class="program-grid">
+        {% for program in programs %}
+        <a href="{% url 'schedule:table' program.id %}" class="program-card">
+            <h3>{{ program.name }}</h3>
+            <p>{{ program.academic_unit.name }}</p>
+            <span class="code">{{ program.code }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

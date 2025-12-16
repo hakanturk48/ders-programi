@@ -1,0 +1,93 @@
+<!-- Derslik Bilgileri -->
+<div class="modal-info">
+    <div class="modal-info-item">
+        <div class="modal-info-label">Derslik Kodu</div>
+        <div class="modal-info-value highlight">{{ classroom.code }}</div>
+    </div>
+    <div class="modal-info-item">
+        <div class="modal-info-label">Bina</div>
+        <div class="modal-info-value">{{ classroom.building.name }}</div>
+    </div>
+    <div class="modal-info-item">
+        <div class="modal-info-label">Kampüs</div>
+        <div class="modal-info-value">{{ classroom.building.campus.name }}</div>
+    </div>
+    <div class="modal-info-item">
+        <div class="modal-info-label">Kapasite</div>
+        <div class="modal-info-value">{{ classroom.capacity }} kişi</div>
+    </div>
+</div>
+
+<!-- Haftalık Program -->
+{% if weekly_schedule %}
+    <table class="schedule-table">
+        <thead>
+            <tr>
+                <th style="width: 120px;">GÜN</th>
+                <th style="width: 100px;">SAAT</th>
+                <th>DERS</th>
+                <th>ÖĞRETİM ELEMANI</th>
+                <th style="width: 120px;">PROGRAM</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for day_name, schedules in weekly_schedule.items %}
+                {% if schedules %}
+                    {% for schedule in schedules %}
+                    <tr>
+                        {% if forloop.first %}
+                        <td class="day-header" rowspan="{{ schedules|length }}">
+                            {{ day_name }}
+                        </td>
+                        {% endif %}
+                        <td class="time-cell">
+                            {{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}
+                        </td>
+                        <td class="course-cell">
+                            <strong>{{ schedule.course_section.course.code }}</strong> - 
+                            {{ schedule.course_section.course.name }}
+                            <br>
+                            <small style="color: #8b92a1;">Şube: {{ schedule.course_section.section_name }}</small>
+                        </td>
+                        <td class="instructor-cell">
+                            {% if schedule.course_section.instructor %}
+                                {{ schedule.course_section.instructor.get_title_display }} 
+                                {{ schedule.course_section.instructor.first_name }} 
+                                {{ schedule.course_section.instructor.last_name }}
+                            {% else %}
+                                <span style="font-style: italic;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span style="background: #667eea; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">
+                                {{ schedule.course_section.course.program.name }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td class="day-header">{{ day_name }}</td>
+                        <td colspan="4" style="text-align: center; color: #6c757d; font-style: italic;">
+                            Ders yok
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="empty-schedule">
+        <i class="fas fa-calendar-times" style="font-size: 64px; color: #2d3748; margin-bottom: 20px;"></i>
+        <h5 style="color: #fff; margin-bottom: 10px;">Program Bulunamadı</h5>
+        <p style="color: #8b92a1;">Bu derslik için henüz program oluşturulmamış.</p>
+    </div>
+{% endif %}
+
+<script>
+// Modal title'ı güncelle
+document.getElementById('modalClassroomName').innerHTML = `
+    <i class="fas fa-calendar-week"></i> 
+    {{ classroom.code }} - Haftalık Program
+`;
+</script>

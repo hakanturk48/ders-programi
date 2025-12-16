@@ -1,0 +1,391 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    .preview-container {
+        margin: 20px;
+    }
+    .info-header {
+        background-color: #e7f3ff;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border-left: 4px solid #2196F3;
+    }
+    .info-header h3 {
+        margin: 0 0 10px 0;
+        color: #2196F3;
+    }
+    .table-responsive {
+        overflow-x: auto;
+        margin-bottom: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        font-size: 13px;
+    }
+    thead {
+        background-color: #417690;
+        color: white;
+    }
+    th {
+        padding: 12px 8px;
+        text-align: left;
+        font-weight: 600;
+        border: 1px solid #ddd;
+        white-space: nowrap;
+    }
+    td {
+        padding: 10px 8px;
+        border: 1px solid #ddd;
+    }
+    tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+    .instructor-select {
+        width: 100%;
+        min-width: 250px;
+        padding: 6px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+    
+    /* Select2 özelleştirmeleri - RENKLERİ DÜZELTİLDİ */
+    .select2-container {
+        width: 100% !important;
+    }
+    
+    /* Seçili alan */
+    .select2-container--default .select2-selection--single {
+        border: 2px solid #417690;
+        border-radius: 4px;
+        height: 38px;
+        padding: 4px;
+        background-color: #fff;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 30px;
+        padding-left: 10px;
+        font-size: 14px;
+        color: #333; /* METİN RENGİ KOYU */
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+    }
+    
+    /* Dropdown listesi */
+    .select2-dropdown {
+        border: 2px solid #417690;
+        border-radius: 4px;
+        background-color: #fff; /* ARKA PLAN BEYAZ */
+    }
+    
+    /* Arama kutusu */
+    .select2-search--dropdown {
+        padding: 8px;
+        background-color: #f8f9fa;
+    }
+    
+    .select2-search--dropdown .select2-search__field {
+        border: 2px solid #417690;
+        border-radius: 4px;
+        padding: 8px;
+        font-size: 14px;
+        color: #333; /* METİN RENGİ KOYU */
+        background-color: #fff;
+    }
+    
+    .select2-search--dropdown .select2-search__field:focus {
+        outline: none;
+        border-color: #2e5568;
+    }
+    
+    /* Liste öğeleri */
+    .select2-results__option {
+        padding: 10px 12px;
+        font-size: 14px;
+        color: #333; /* METİN RENGİ KOYU - ÇOK ÖNEMLİ */
+        background-color: #fff;
+    }
+    
+    /* Hover durumu */
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #417690;
+        color: #fff; /* HOVER'DA BEYAZ YAZI */
+    }
+    
+    /* Seçili öğe */
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+        background-color: #e7f3ff;
+        color: #333; /* SEÇİLİ ÖĞEDE KOYU YAZI */
+    }
+    
+    /* "Sonuç bulunamadı" mesajı */
+    .select2-results__message {
+        color: #666;
+        padding: 10px;
+        text-align: center;
+    }
+    
+    /* Placeholder */
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: #999;
+    }
+    
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-right: 10px;
+        font-weight: 600;
+    }
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+    }
+    .btn-success:hover {
+        background-color: #218838;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+    .text-muted {
+        color: #6c757d;
+        font-size: 12px;
+    }
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .badge-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    .badge-success {
+        background-color: #28a745;
+        color: white;
+    }
+    .sticky-footer {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding: 20px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        border-top: 2px solid #417690;
+        z-index: 100;
+    }
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+    }
+    .alert-warning {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="preview-container">
+    <div class="info-header">
+        <h3>📋 {{ title }}</h3>
+        <p style="margin: 0;">
+            <strong>Program:</strong> {{ program }} | 
+            <strong>Akademik Dönem:</strong> {{ academic_period }}
+        </p>
+        <p style="margin: 5px 0 0 0; color: #666;">
+            Toplam <strong>{{ rows|length }}</strong> satır okundu. 
+            Lütfen her şube için öğretim elemanını seçin.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" id="preview-form">
+        {% csrf_token %}
+        
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">#</th>
+                        <th style="width: 80px;">Ders Kodu</th>
+                        <th style="width: 180px;">Ders Adı</th>
+                        <th style="width: 120px;">Excel'deki Hoca</th>
+                        <th style="width: 60px;">Z/S</th>
+                        <th style="width: 40px;">T</th>
+                        <th style="width: 40px;">U</th>
+                        <th style="width: 50px;">Kredi</th>
+                        <th style="width: 50px;">AKTS</th>
+                        <th style="width: 50px;">Şube</th>
+                        <th style="width: 80px;">Yük Sıfır.</th>
+                        <th style="width: 80px;">Uzaktan</th>
+                        <th style="min-width: 280px;">Öğretim Elemanı Seç <span style="color: #ff4444;">*</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ row.course_code }}</strong></td>
+                        <td>{{ row.course_name }}</td>
+                        <td><span class="text-muted">{{ row.instructor_name|default:"-" }}</span></td>
+                        <td>
+                            {% if row.course_type == 'ZORUNLU' %}
+                                <span class="badge badge-primary">Z</span>
+                            {% else %}
+                                <span class="badge badge-success">S</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.theory_hours }}</td>
+                        <td>{{ row.practice_hours }}</td>
+                        <td>{{ row.credit }}</td>
+                        <td>{{ row.ects }}</td>
+                        <td><strong>{{ row.section_name }}</strong></td>
+                        <td>
+                            {% if row.reset_load %}
+                                <span class="badge badge-success">Evet</span>
+                            {% else %}
+                                <span class="badge" style="background: #ccc;">Hayır</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.is_online %}
+                                <span class="badge badge-primary">Evet</span>
+                            {% else %}
+                                <span class="badge" style="background: #ccc;">Hayır</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <select name="instructor_{{ forloop.counter0 }}" class="instructor-select" required>
+                                <option value="">-- Seçiniz --</option>
+                                {% for instructor in instructors %}
+                                <option value="{{ instructor.id }}">
+                                    {{ instructor.get_title_display }} {{ instructor.first_name }} {{ instructor.last_name }}
+                                    ({{ instructor.academic_unit.code }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="sticky-footer">
+            <button type="submit" class="btn btn-success" onclick="return confirm('{{ rows|length }} ders şubesi oluşturulacak. Emin misiniz?');">
+                💾 Kaydet ve İşle ({{ rows|length }} Şube)
+            </button>
+            <a href="{% url 'accounts:bulk_upload' %}" class="btn btn-secondary">
+                ← Geri Dön
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- jQuery (Select2 için gerekli) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    // Tüm öğretim elemanı dropdown'larına Select2 uygula
+    $('.instructor-select').select2({
+        placeholder: '-- Öğretim elemanı seçiniz --',
+        allowClear: true,
+        width: '100%',
+        language: {
+            noResults: function() {
+                return "Sonuç bulunamadı";
+            },
+            searching: function() {
+                return "Aranıyor...";
+            },
+            inputTooShort: function() {
+                return "Aramak için en az 1 karakter girin";
+            }
+        },
+        matcher: function(params, data) {
+            // Arama terimi yoksa tüm sonuçları göster
+            if ($.trim(params.term) === '') {
+                return data;
+            }
+
+            // Arama terimini küçük harfe çevir
+            var term = params.term.toLowerCase();
+            var text = data.text.toLowerCase();
+
+            // Türkçe karakter dönüşümü için
+            var turkishMap = {
+                'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u',
+                'Ç': 'c', 'Ğ': 'g', 'İ': 'i', 'Ö': 'o', 'Ş': 's', 'Ü': 'u'
+            };
+            
+            var normalizedTerm = term.replace(/[çğıöşüÇĞİÖŞÜ]/g, function(letter) {
+                return turkishMap[letter] || letter;
+            });
+            
+            var normalizedText = text.replace(/[çğıöşüÇĞİÖŞÜ]/g, function(letter) {
+                return turkishMap[letter] || letter;
+            });
+
+            // Eşleşme kontrolü
+            if (text.indexOf(term) > -1 || normalizedText.indexOf(normalizedTerm) > -1) {
+                return data;
+            }
+
+            return null;
+        }
+    });
+
+    // Form gönderilmeden önce tüm select'lerin dolu olduğunu kontrol et
+    $('#preview-form').on('submit', function(e) {
+        var emptySelects = $('.instructor-select').filter(function() {
+            return $(this).val() === '';
+        });
+
+        if (emptySelects.length > 0) {
+            e.preventDefault();
+            alert('Lütfen tüm şubeler için öğretim elemanı seçin!\n' + 
+                  emptySelects.length + ' şube için öğretim elemanı eksik.');
+            
+            // İlk boş select'e scroll yap
+            $('html, body').animate({
+                scrollTop: emptySelects.first().closest('tr').offset().top - 100
+            }, 500);
+            
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

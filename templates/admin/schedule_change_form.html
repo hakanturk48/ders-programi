@@ -1,0 +1,248 @@
+{% extends "admin/change_form.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container { width: 100% !important; }
+    .select2-container--default .select2-selection--single { height: 30px; border: 1px solid #ccc; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 28px; color: #333; padding-left: 8px; }
+    .select2-results__option { color: #333 !important; padding: 6px 10px; }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: #417690 !important; color: #fff !important; }
+    
+    /* Mekan Bilgisi Fieldset Header Wrapper */
+    .fieldset-header-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #79aec8;
+        padding: 10px 15px;
+        margin: -10px -15px 0 -15px;
+        border-radius: 4px 4px 0 0;
+    }
+    
+    .fieldset-header-wrapper h2 {
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #fff;
+        float: none !important;
+    }
+    
+    /* Boş Derslik Ara Butonu - Django Admin Stili */
+    .classroom-search-link {
+        background: #417690;
+        color: #fff !important;
+        padding: 10px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 400;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .classroom-search-link:hover {
+        background: #205067;
+        color: #fff !important;
+        text-decoration: none;
+    }
+    
+    .classroom-search-link:before {
+        content: "\002B";
+        font-size: 16px;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block field_sets %}
+{% for fieldset in adminform %}
+  {% if fieldset.name == "Mekan Bilgisi" %}
+    <fieldset class="module aligned {{ fieldset.classes }}">
+        <div class="fieldset-header-wrapper">
+            <h2>{{ fieldset.name }}</h2>
+            <a href="/reports/classroom-availability/?next={{ request.path|urlencode }}" 
+               class="classroom-search-link" 
+               target="_blank">
+                Boş Derslik Ara
+            </a>
+        </div>
+        {% if fieldset.description %}
+            <div class="description">{{ fieldset.description|safe }}</div>
+        {% endif %}
+        {% for line in fieldset %}
+            <div class="form-row{% if line.fields|length == 1 and line.errors %} errors{% endif %}{% if not line.has_visible_field %} hidden{% endif %}{% for field in line %}{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% endfor %}">
+                {% if line.fields|length == 1 %}{{ line.errors }}{% endif %}
+                {% for field in line %}
+                    <div{% if line.fields|length != 1 %} class="fieldBox{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% if not field.is_readonly and field.errors %} errors{% endif %}{% if field.field.is_hidden %} hidden{% endif %}"{% elif field.is_checkbox %} class="checkbox-row"{% endif %}>
+                        {% if line.fields|length != 1 and not field.is_readonly %}{{ field.errors }}{% endif %}
+                        {% if field.is_checkbox %}
+                            {{ field.field }}{{ field.label_tag }}
+                        {% else %}
+                            {{ field.label_tag }}
+                            {% if field.is_readonly %}
+                                <div class="readonly">{{ field.contents }}</div>
+                            {% else %}
+                                {{ field.field }}
+                            {% endif %}
+                        {% endif %}
+                        {% if field.field.help_text %}
+                            <div class="help">{{ field.field.help_text|safe }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </fieldset>
+  {% else %}
+    {% include "admin/includes/fieldset.html" %}
+  {% endif %}
+{% endfor %}
+{% endblock %}
+
+{% block admin_change_form_document_ready %}
+{{ block.super }}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.full.min.js"></script>
+<script>
+(function() {
+    console.log('🔵 Select2 + ChainedForeignKey başlatılıyor...');
+    
+    var $ = window.jQuery || django.jQuery;
+    
+    if (!$) {
+        console.error('❌ jQuery yok');
+        return;
+    }
+    
+    // ✅ URL'den derslik parametrelerini al ve form doldur
+    function fillClassroomFromURL() {
+        var urlParams = new URLSearchParams(window.location.search);
+        var campusId = urlParams.get('campus');
+        var buildingId = urlParams.get('building');
+        var classroomId = urlParams.get('classroom');
+        
+        if (campusId && buildingId && classroomId) {
+            console.log('🎯 Derslik parametreleri bulundu:', {campus: campusId, building: buildingId, classroom: classroomId});
+            
+            // Kısa gecikme ile form elemanlarını doldur
+            setTimeout(function() {
+                $('#id_campus').val(campusId).trigger('change');
+                
+                setTimeout(function() {
+                    $('#id_building').val(buildingId).trigger('change');
+                    
+                    setTimeout(function() {
+                        $('#id_classroom').val(classroomId).trigger('change');
+                        console.log('✅ Derslik bilgileri otomatik dolduruldu');
+                        
+                        // Başarı mesajı göster
+                        var message = $('<div class="messagelist"><div class="success">✅ Derslik otomatik seçildi!</div></div>');
+                        $('.breadcrumbs').after(message);
+                        setTimeout(function() { message.fadeOut(); }, 3000);
+                    }, 500);
+                }, 500);
+            }, 500);
+        }
+    }
+    
+    // Select2'nin yüklenmesini bekle
+    var checkInterval = setInterval(function() {
+        if (typeof $.fn.select2 !== 'undefined') {
+            clearInterval(checkInterval);
+            initSelect2($);
+            fillClassroomFromURL(); // ✅ URL'den doldur
+        }
+    }, 100);
+    
+    function initSelect2($) {
+        console.log('🔵 Select2 init başladı');
+        
+        // Türkçe karakter desteği
+        function matcher(params, data) {
+            if (!params.term || $.trim(params.term) === '') return data;
+            if (!data.text) return null;
+            
+            var term = params.term.toLowerCase();
+            var text = data.text.toLowerCase();
+            
+            var tr = {'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'c','Ğ':'g','İ':'i','Ö':'o','Ş':'s','Ü':'u'};
+            term = term.replace(/[çğıöşüÇĞİÖŞÜ]/g, function(m) { return tr[m] || m; });
+            text = text.replace(/[çğıöşüÇĞİÖŞÜ]/g, function(m) { return tr[m] || m; });
+            
+            return (text.indexOf(term) > -1) ? data : null;
+        }
+        
+        var config = {
+            width: '100%',
+            language: {
+                noResults: function() { return "Sonuç bulunamadı"; },
+                searching: function() { return "Aranıyor..."; }
+            },
+            matcher: matcher
+        };
+        
+        // Tüm alanlara Select2 uygula
+        var allFields = [
+            'academic_unit',
+            'program',
+            'course_section',
+            'campus',
+            'building',
+            'classroom',
+            'academic_period'
+        ];
+        
+        allFields.forEach(function(field) {
+            var $el = $('#id_' + field);
+            
+            if ($el.length > 0) {
+                // Zaten select2'li değilse
+                if (!$el.hasClass('select2-hidden-accessible')) {
+                    try {
+                        $el.select2(config);
+                        
+                        // ChainedForeignKey için özel event handler
+                        $el.on('select2:select', function() {
+                            // Hem Select2 hem ChainedForeignKey için change trigger et
+                            var event = new Event('change', { bubbles: true });
+                            this.dispatchEvent(event);
+                            $(this).trigger('change');
+                        });
+                        
+                        // ChainedForeignKey AJAX'ı tamamlandığında Select2'yi güncelle
+                        if ($el.hasClass('chained-fk') || $el.hasClass('chained')) {
+                            console.log('⚙️ ' + field + ' ChainedForeignKey - event listener eklendi');
+                            
+                            // MutationObserver ile option değişikliklerini izle
+                            var observer = new MutationObserver(function() {
+                                if ($el.hasClass('select2-hidden-accessible')) {
+                                    // Select2'yi yeniden başlat
+                                    $el.select2('destroy');
+                                    $el.select2(config);
+                                    console.log('🔄 ' + field + ' Select2 güncellendi');
+                                }
+                            });
+                            
+                            observer.observe($el[0], {
+                                childList: true,
+                                subtree: true
+                            });
+                        }
+                        
+                        console.log('✅ ' + field + ' için Select2 aktif');
+                    } catch(e) {
+                        console.error('❌ ' + field + ' hata:', e.message);
+                    }
+                }
+            }
+        });
+        
+        console.log('✅ Select2 tamamlandı - ChainedForeignKey ile uyumlu');
+    }
+})();
+</script>
+{% endblock %}

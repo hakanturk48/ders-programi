@@ -1,0 +1,346 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .dashboard-header h2 {
+        margin: 0 0 10px 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+    
+    .dashboard-header p {
+        margin: 0;
+        opacity: 0.95;
+        font-size: 16px;
+    }
+    
+    .quick-actions-card {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+        border-left: 4px solid #28a745;
+    }
+    
+    .quick-actions-card h5 {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 20px;
+        font-size: 18px;
+    }
+    
+    .quick-action-btn {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.3s;
+        border: none;
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+    
+    .quick-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        color: white;
+    }
+    
+    .quick-action-btn i {
+        font-size: 20px;
+    }
+    
+    .section-title {
+        color: #2c3e50;
+        font-weight: 700;
+        font-size: 20px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #667eea;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .program-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .program-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        border-color: #667eea;
+    }
+    
+    .program-card-header {
+        margin-bottom: 15px;
+        flex-grow: 1;
+    }
+    
+    .program-card-title {
+        color: #2c3e50;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .program-card-subtitle {
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .program-code {
+        display: inline-block;
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 8px;
+    }
+    
+    .permission-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+    
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .program-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .btn-program {
+        padding: 10px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+    }
+    
+    .btn-primary-custom {
+        background: #667eea;
+        color: white;
+    }
+    
+    .btn-primary-custom:hover {
+        background: #5568d3;
+        color: white;
+        transform: translateX(2px);
+    }
+    
+    .btn-outline-custom {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .btn-outline-custom:hover {
+        background: #667eea;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state i {
+        font-size: 80px;
+        color: #e0e0e0;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        color: #6c757d;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #999;
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h2>
+            <i class="fas fa-user-tie"></i> Program Sorumlusu Dashboard
+        </h2>
+        <p>Hoş geldiniz, <strong>{{ user.get_full_name }}</strong>! Sorumlu olduğunuz programları buradan yönetebilirsiniz.</p>
+    </div>
+    
+    <!-- Hızlı İşlemler -->
+    <div class="quick-actions-card">
+        <h5>
+            <i class="fas fa-bolt"></i> Hızlı İşlemler
+        </h5>
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <!-- Excel Toplu Yükleme -->
+            <a href="{% url 'accounts:bulk_upload' %}" class="quick-action-btn">
+                <i class="fas fa-file-excel"></i>
+                <span>Excel ile Toplu Ders Yükle</span>
+            </a>
+            
+            <!-- Boş Derslik Ara - YENİ -->
+            <a href="{% url 'reports:classroom_availability' %}" 
+               class="quick-action-btn" 
+               style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
+                <i class="fas fa-search"></i>
+                <span>Boş Derslik Ara</span>
+            </a>
+        </div>
+        <p class="text-muted mb-0 mt-2" style="font-size: 13px;">
+            <i class="fas fa-info-circle"></i> Çok sayıda dersi tek seferde yükleyin veya gün/saate göre boş derslikleri bulun
+        </p>
+    </div>
+    
+    <!-- Programlar -->
+    <div class="section-title">
+        <i class="fas fa-graduation-cap"></i>
+        Sorumlu Olduğum Programlar
+    </div>
+    
+    <div class="row g-4">
+        {% for permission in user_programs %}
+        <div class="col-md-6 col-xl-4">
+            <div class="program-card">
+                <div class="program-card-header">
+                    <div class="program-card-title">
+                        <i class="fas fa-book-open text-primary"></i>
+                        {{ permission.program.name }}
+                    </div>
+                    <div class="program-card-subtitle">
+                        <i class="fas fa-building"></i>
+                        {{ permission.program.academic_unit.name }}
+                    </div>
+                    <span class="program-code">
+                        {{ permission.program.code }}
+                    </span>
+                </div>
+                
+                <!-- İzinler -->
+                <div class="permission-badges">
+                    {% if permission.can_view %}
+                        <span class="badge bg-info">
+                            <i class="fas fa-eye"></i> Görüntüle
+                        </span>
+                    {% endif %}
+                    {% if permission.can_edit %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-edit"></i> Düzenle
+                        </span>
+                    {% endif %}
+                    {% if permission.can_delete %}
+                        <span class="badge bg-danger">
+                            <i class="fas fa-trash"></i> Sil
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <!-- Aksiyonlar -->
+                <div class="program-actions">
+                    <a href="{% url 'accounts:program_table' permission.program.id %}" 
+                       class="btn-program btn-primary-custom">
+                        <i class="fas fa-calendar-alt"></i> Tablo Görünümü
+                    </a>
+                    <a href="{% url 'accounts:schedule_list' permission.program.id %}" 
+                       class="btn-program btn-outline-custom">
+                        <i class="fas fa-list"></i> Ders Programları
+                    </a>
+                    <a href="{% url 'accounts:user_course_create' permission.program.id %}" 
+                       class="btn-program btn-outline-warning">
+                        <i class="fas fa-plus-circle"></i> Ders Ekle
+                    </a>
+                    <a href="{% url 'accounts:user_course_list' permission.program.id %}" 
+                       class="btn-program btn-outline-success">
+                        <i class="fas fa-book"></i> Dersler
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h4>Henüz Program Ataması Yok</h4>
+                <p>Size henüz bir program ataması yapılmamış. Lütfen yönetici ile iletişime geçin.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .btn-outline-success {
+        background: white;
+        color: #28a745;
+        border: 2px solid #28a745;
+    }
+    
+    .btn-outline-success:hover {
+        background: #28a745;
+        color: white;
+    }
+    
+    .btn-outline-warning {
+        background: white;
+        color: #ffc107;
+        border: 2px solid #ffc107;
+    }
+    
+    .btn-outline-warning:hover {
+        background: #ffc107;
+        color: #212529;
+    }
+</style>
+{% endblock %}

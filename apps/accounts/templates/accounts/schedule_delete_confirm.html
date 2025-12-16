@@ -1,0 +1,206 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background: #0f1419;
+        color: #fff;
+    }
+    
+    .delete-container {
+        max-width: 600px;
+        margin: 50px auto;
+    }
+    
+    .delete-card {
+        background: #1a1f2b;
+        border: 2px solid #dc3545;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .delete-header {
+        background: #dc3545;
+        color: white;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .delete-header i {
+        font-size: 32px;
+    }
+    
+    .delete-header h3 {
+        margin: 0;
+        font-size: 20px;
+    }
+    
+    .delete-body {
+        padding: 30px;
+    }
+    
+    .warning-box {
+        background: #332701;
+        border: 1px solid #997404;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+    
+    .warning-box h6 {
+        color: #ffc107;
+        margin: 0 0 10px 0;
+        font-size: 14px;
+    }
+    
+    .info-row {
+        display: flex;
+        padding: 8px 0;
+        border-bottom: 1px solid #2d3748;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        flex: 0 0 150px;
+        color: #8b92a1;
+        font-size: 13px;
+    }
+    
+    .info-value {
+        flex: 1;
+        color: #e5e7eb;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    
+    .danger-text {
+        background: #4a0f0f;
+        border: 1px solid #dc3545;
+        border-left: 4px solid #dc3545;
+        color: #ffcdd2;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 20px 0;
+        font-size: 13px;
+    }
+    
+    .danger-text i {
+        color: #dc3545;
+        margin-right: 8px;
+    }
+    
+    .button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 30px;
+    }
+    
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-danger:hover {
+        background: #c82333;
+    }
+    
+    .btn-cancel {
+        background: #4a5568;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background 0.2s;
+    }
+    
+    .btn-cancel:hover {
+        background: #5a6678;
+        color: white;
+        text-decoration: none;
+    }
+</style>
+
+<div class="delete-container">
+    <div class="delete-card">
+        <div class="delete-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Ders Programını Sil</h3>
+        </div>
+        
+        <div class="delete-body">
+            <div class="warning-box">
+                <h6>Silmek istediğiniz ders programı:</h6>
+                <div class="info-row">
+                    <div class="info-label">Ders Kodu:</div>
+                    <div class="info-value">{{ schedule.course_section.course.code }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Ders Adı:</div>
+                    <div class="info-value">{{ schedule.course_section.course.name }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Şube:</div>
+                    <div class="info-value">{{ schedule.course_section.section_name }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Öğretim Elemanı:</div>
+                    <div class="info-value">{{ schedule.course_section.instructor.get_full_name }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Gün:</div>
+                    <div class="info-value">{{ schedule.get_day_display }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Saat:</div>
+                    <div class="info-value">{{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Derslik:</div>
+                    <div class="info-value">{{ schedule.classroom.name }} ({{ schedule.building.name }})</div>
+                </div>
+            </div>
+            
+            <div class="danger-text">
+                <i class="fas fa-exclamation-circle"></i>
+                <strong>Bu işlem geri alınamaz!</strong> Ders programı kalıcı olarak silinecektir.
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="button-group">
+                    <button type="submit" class="btn-danger">
+                        <i class="fas fa-trash"></i>
+                        Evet, Ders Programını Sil
+                    </button>
+                    <a href="{% url 'accounts:schedule_list' program.id %}" class="btn-cancel">
+                        <i class="fas fa-times"></i>
+                        İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

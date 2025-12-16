@@ -1,0 +1,618 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<style>
+    /* Admin Benzeri Koyu Tema */
+    body {
+        background: #0f1419;
+        color: #fff;
+    }
+    
+    .admin-header {
+        background: #417690;
+        color: white;
+        padding: 15px 20px;
+        margin: -20px -20px 20px -20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .admin-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: normal;
+    }
+    
+    .admin-header .actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-admin {
+        background: #4a5568;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .btn-admin:hover {
+        background: #5a6678;
+        color: white;
+    }
+    
+    .btn-admin:disabled {
+        background: #2d3748;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+    
+    .btn-admin-add {
+        background: #70bf2b;
+    }
+    
+    .btn-admin-add:hover {
+        background: #7ecf3b;
+    }
+    
+    .btn-admin-excel {
+        background: #417690;
+    }
+    
+    .filters-bar {
+        background: #1a1f2b;
+        padding: 15px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 15px;
+        align-items: end;
+    }
+    
+    .filter-group {
+        flex: 1;
+    }
+    
+    .filter-group label {
+        display: block;
+        font-size: 12px;
+        color: #8b92a1;
+        margin-bottom: 5px;
+    }
+    
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        background: #2d3748;
+        border: 1px solid #4a5568;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+    
+    .filter-group button {
+        padding: 9px 20px;
+    }
+    
+    .results-info {
+        background: #1a1f2b;
+        padding: 10px 20px;
+        border-radius: 4px 4px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        color: #8b92a1;
+    }
+    
+    .results-info .right-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .results-info select {
+        background: #2d3748;
+        border: 1px solid #4a5568;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+    
+    .results-info select:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .admin-table {
+        width: 100%;
+        min-width: 2000px; /* Tüm sütunlar için yeterli genişlik */
+        background: #1a1f2b;
+        border-collapse: collapse;
+    }
+    
+    .admin-table thead {
+        background: #2d3748;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+    
+    .admin-table thead th {
+        padding: 12px 15px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: #8b92a1;
+        border-bottom: 2px solid #4a5568;
+        white-space: nowrap;
+    }
+    
+    .admin-table thead th a {
+        color: #8b92a1;
+        text-decoration: none;
+    }
+    
+    .admin-table thead th a:hover {
+        color: #fff;
+    }
+    
+    .admin-table tbody tr {
+        border-bottom: 1px solid #2d3748;
+    }
+    
+    .admin-table tbody tr:hover {
+        background: #242936;
+    }
+    
+    .admin-table tbody tr:hover td[style*="sticky"] {
+        background: #242936 !important;
+    }
+    
+    .admin-table tbody td {
+        padding: 12px 15px;
+        font-size: 13px;
+        color: #e5e7eb;
+    }
+    
+    .admin-table tbody td a {
+        color: #79aec8;
+        text-decoration: none;
+    }
+    
+    .admin-table tbody td a:hover {
+        color: #9ec8e0;
+        text-decoration: underline;
+    }
+    
+    .badge-zorunlu {
+        background: #ffc107;
+        color: #000;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-secmeli {
+        background: #28a745;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-sube {
+        background: #17a2b8;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .action-icons {
+        display: flex;
+        gap: 5px;
+    }
+    
+    .action-icon {
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+    }
+    
+    .action-icon:hover {
+        opacity: 1;
+    }
+    
+    .action-icon-view {
+        color: #79aec8;
+    }
+    
+    .action-icon-edit {
+        color: #ffc107;
+    }
+    
+    .action-icon-delete {
+        color: #dc3545;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: #1a1f2b;
+        border-radius: 0 0 4px 4px;
+        color: #8b92a1;
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .empty-state h5 {
+        font-size: 18px;
+        margin-bottom: 10px;
+        color: #fff;
+    }
+    
+    /* Checkbox stil */
+    input[type="checkbox"] {
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+        accent-color: #79aec8;
+    }
+</style>
+
+<!-- Header -->
+<div class="admin-header">
+    <h2>Ders Listesi - {{ program.name }}</h2>
+    <div class="actions">
+        {% if user_permission.can_edit %}
+        <a href="{% url 'accounts:user_course_create' program.id %}" class="btn-admin btn-admin-add">
+            + DERS EKLE
+        </a>
+        <a href="{% url 'accounts:excel_upload' program.id %}" class="btn-admin btn-admin-excel">
+            <i class="fas fa-file-excel"></i> EXCEL YÜKLE
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtreler -->
+<div class="filters-bar">
+    <form method="GET" style="display: flex; gap: 15px; align-items: end; width: 100%;">
+        <div class="filter-group">
+            <label>Ders Kodu/Adı</label>
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Ara...">
+        </div>
+        <div class="filter-group">
+            <label>Yarıyıl</label>
+            <select name="semester">
+                <option value="">Tümü</option>
+                {% for sem in semesters %}
+                <option value="{{ sem }}" {% if semester_filter == sem|stringformat:"s" %}selected{% endif %}>
+                    {{ sem }}. Yarıyıl
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Ders Türü</label>
+            <select name="course_type">
+                <option value="">----------</option>
+                {% for value, label in course_types %}
+                <option value="{{ value }}" {% if course_type_filter == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group" style="flex: 0;">
+            <button type="submit" class="btn-admin">Ara</button>
+        </div>
+    </form>
+</div>
+
+<!-- Sonuç Bilgisi ve Toplu İşlemler -->
+<div class="results-info">
+    <div>
+        <strong>{{ total_rows }}</strong> dersten <strong><span id="selectedCount">0</span> / {{ total_rows }}</strong> seçildi
+    </div>
+    <div class="right-actions">
+        <label style="margin: 0;">Eylem:</label>
+        <select id="bulkActionSelect">
+            <option value="">----------</option>
+            <option value="delete">Seçilenleri Sil</option>
+            <option value="export">Seçilenleri Dışa Aktar</option>
+        </select>
+        <button class="btn-admin" id="bulkActionGo">Git</button>
+    </div>
+</div>
+
+<!-- Tablo Container -->
+<div style="overflow-x: auto; overflow-y: auto; max-width: 100%; max-height: calc(100vh - 400px); border: 1px solid #2d3748; border-radius: 4px;">
+    {% if courses %}
+    <form id="bulkActionForm" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" id="bulkActionInput">
+        
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th style="width: 30px; position: sticky; left: 0; background: #2d3748; z-index: 10;">
+                        <input type="checkbox" id="selectAll">
+                    </th>
+                    <th style="position: sticky; left: 30px; background: #2d3748; z-index: 10;">
+                        <a href="?order=code">DERS KODU ↕</a>
+                    </th>
+                    <th style="min-width: 250px;"><a href="?order=name">DERS ADI ↕</a></th>
+                    <th style="min-width: 80px;">ŞUBE</th>
+                    <th style="min-width: 200px;">ÖĞRETİM ELEMANI</th>
+                    <th style="min-width: 120px;">PROGRAM</th>
+                    <th style="min-width: 100px;">YARIYIL</th>
+                    <th style="min-width: 110px;">TEORİK SAAT</th>
+                    <th style="min-width: 140px;">UYGULAMA SAATİ</th>
+                    <th style="min-width: 80px;">KREDİ</th>
+                    <th style="min-width: 80px;">AKTS</th>
+                    <th style="min-width: 110px;">DERS TÜRÜ</th>
+                    <th style="min-width: 110px;">KONTENJAN</th>
+                    <th style="min-width: 150px;">AKADEMİK DÖNEM</th>
+                    <th style="min-width: 180px;">DERS YÜKÜ SIFIRLANACAK MI?</th>
+                    <th style="min-width: 160px;">UZAKTAN EĞİTİM Mİ?</th>
+                    <th style="min-width: 100px; position: sticky; right: 0; background: #2d3748; z-index: 10;">AKTİF</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                    {% if course.sections.exists %}
+                        {% for section in course.sections.all %}
+                        <tr>
+                            <td style="position: sticky; left: 0; background: #1a1f2b; z-index: 5;">
+                                <input type="checkbox" class="row-checkbox" name="selected_items" value="course_{{ course.id }}_section_{{ section.id }}">
+                            </td>
+                            <td style="position: sticky; left: 30px; background: #1a1f2b; z-index: 5;">
+                                <a href="{% url 'accounts:user_course_detail' program.id course.id %}">
+                                    <strong>{{ course.code }}</strong>
+                                </a>
+                            </td>
+                            <td>
+                                <a href="{% url 'accounts:user_course_detail' program.id course.id %}">
+                                    {{ course.name }}
+                                </a>
+                            </td>
+                            <td>{{ section.section_name }}</td>
+                            <td>
+                                {% if section.instructor %}
+                                    {{ section.instructor.get_title_display }} 
+                                    {{ section.instructor.first_name }} 
+                                    {{ section.instructor.last_name }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ course.program.code }}</td>
+                            <td>{{ course.semester }}. Yarıyıl</td>
+                            <td>{{ course.theory_hours }}</td>
+                            <td>{{ course.practice_hours }}</td>
+                            <td>{{ course.credit }}</td>
+                            <td>{{ course.ects }}</td>
+                            <td>
+                                {% if course.course_type == 'ZORUNLU' %}
+                                    <span class="badge-zorunlu">Zorunlu</span>
+                                {% else %}
+                                    <span class="badge-secmeli">Seçmeli</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ section.quota|default:40 }}</td>
+                            <td>{{ section.academic_period|default:"-" }}</td>
+                            <td>
+                                {% if section.reset_load %}
+                                    <span style="color: #28a745;">✓ Evet</span>
+                                {% else %}
+                                    <span style="color: #dc3545;">✗ Hayır</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if section.is_online %}
+                                    <span style="color: #28a745;">✓ Evet</span>
+                                {% else %}
+                                    <span style="color: #dc3545;">✗ Hayır</span>
+                                {% endif %}
+                            </td>
+                            <td style="position: sticky; right: 0; background: #1a1f2b; z-index: 5;">
+                                <div class="action-icons">
+                                    <a href="{% url 'accounts:user_course_detail' program.id course.id %}" 
+                                       class="action-icon action-icon-view" title="Görüntüle">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if user_permission.can_edit %}
+                                    <a href="{% url 'accounts:user_course_edit' program.id course.id %}" 
+                                       class="action-icon action-icon-edit" title="Düzenle">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if user_permission.can_delete %}
+                                    <a href="{% url 'accounts:user_course_delete' program.id course.id %}" 
+                                       class="action-icon action-icon-delete" title="Sil">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        {# Şubesi olmayan dersler #}
+                        <tr>
+                            <td style="position: sticky; left: 0; background: #1a1f2b; z-index: 5;">
+                                <input type="checkbox" class="row-checkbox" name="selected_items" value="course_{{ course.id }}">
+                            </td>
+                            <td style="position: sticky; left: 30px; background: #1a1f2b; z-index: 5;">
+                                <a href="{% url 'accounts:user_course_detail' program.id course.id %}">
+                                    <strong>{{ course.code }}</strong>
+                                </a>
+                            </td>
+                            <td>
+                                <a href="{% url 'accounts:user_course_detail' program.id course.id %}">
+                                    {{ course.name }}
+                                </a>
+                            </td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>{{ course.program.code }}</td>
+                            <td>{{ course.semester }}. Yarıyıl</td>
+                            <td>{{ course.theory_hours }}</td>
+                            <td>{{ course.practice_hours }}</td>
+                            <td>{{ course.credit }}</td>
+                            <td>{{ course.ects }}</td>
+                            <td>
+                                {% if course.course_type == 'ZORUNLU' %}
+                                    <span class="badge-zorunlu">Zorunlu</span>
+                                {% else %}
+                                    <span class="badge-secmeli">Seçmeli</span>
+                                {% endif %}
+                            </td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td style="position: sticky; right: 0; background: #1a1f2b; z-index: 5;">
+                                <div class="action-icons">
+                                    <a href="{% url 'accounts:user_course_detail' program.id course.id %}" 
+                                       class="action-icon action-icon-view" title="Görüntüle">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if user_permission.can_edit %}
+                                    <a href="{% url 'accounts:user_course_edit' program.id course.id %}" 
+                                       class="action-icon action-icon-edit" title="Düzenle">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if user_permission.can_delete %}
+                                    <a href="{% url 'accounts:user_course_delete' program.id course.id %}" 
+                                       class="action-icon action-icon-delete" title="Sil">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h5>Henüz ders bulunmuyor</h5>
+        <p>
+            {% if user_permission.can_edit %}
+            Yeni ders eklemek için yukarıdaki "DERS EKLE" butonunu kullanın.
+            {% else %}
+            Bu programa henüz ders eklenmemiş.
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'accounts:dashboard' %}" class="btn-admin">
+        ← Dashboard'a Dön
+    </a>
+</div>
+
+<script>
+// Tüm checkbox'ları seç/seçimi kaldır
+document.getElementById('selectAll').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+    updateSelectedCount();
+    updateBulkActionButton();
+});
+
+// Her satır checkbox'ı için
+document.querySelectorAll('.row-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        updateSelectedCount();
+        updateBulkActionButton();
+        
+        // Tüm checkbox'lar seçiliyse "Tümünü Seç" checkbox'ını işaretle
+        const allCheckboxes = document.querySelectorAll('.row-checkbox');
+        const checkedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+        document.getElementById('selectAll').checked = allCheckboxes.length === checkedCheckboxes.length;
+    });
+});
+
+// Seçili öğe sayısını güncelle
+function updateSelectedCount() {
+    const count = document.querySelectorAll('.row-checkbox:checked').length;
+    document.getElementById('selectedCount').textContent = count;
+}
+
+// Bulk action butonunu aktif/pasif yap
+function updateBulkActionButton() {
+    const count = document.querySelectorAll('.row-checkbox:checked').length;
+    const goButton = document.getElementById('bulkActionGo');
+    const actionSelect = document.getElementById('bulkActionSelect');
+    
+    if (count > 0) {
+        goButton.disabled = false;
+        actionSelect.disabled = false;
+    } else {
+        goButton.disabled = true;
+        actionSelect.disabled = true;
+    }
+}
+
+// Toplu işlem butonuna tıklandığında
+document.getElementById('bulkActionGo').addEventListener('click', function() {
+    const action = document.getElementById('bulkActionSelect').value;
+    const checkedItems = document.querySelectorAll('.row-checkbox:checked');
+    
+    if (!action) {
+        alert('Lütfen bir eylem seçin!');
+        return;
+    }
+    
+    if (checkedItems.length === 0) {
+        alert('Lütfen en az bir öğe seçin!');
+        return;
+    }
+    
+    // Eyleme göre işlem yap
+    if (action === 'delete') {
+        if (confirm(`Seçili ${checkedItems.length} öğeyi silmek istediğinizden emin misiniz?`)) {
+            document.getElementById('bulkActionInput').value = 'delete';
+            document.getElementById('bulkActionForm').submit();
+        }
+    } else if (action === 'export') {
+        // Export işlemi
+        document.getElementById('bulkActionInput').value = 'export';
+        document.getElementById('bulkActionForm').submit();
+    }
+});
+
+// Sayfa yüklendiğinde durumu güncelle
+updateSelectedCount();
+updateBulkActionButton();
+</script>
+{% endblock %}

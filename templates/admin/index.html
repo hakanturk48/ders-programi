@@ -1,0 +1,104 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+    {% if app_list %}
+        <!-- Mevcut modüller -->
+        {% for app in app_list %}
+            <div class="app-{{ app.app_label }} module">
+                <table>
+                    <caption>
+                        <a href="{{ app.app_url }}" class="section" title="{% blocktranslate with name=app.name %}Models in the {{ name }} application{% endblocktranslate %}">{{ app.name }}</a>
+                    </caption>
+                    {% for model in app.models %}
+                        <tr class="model-{{ model.object_name|lower }}">
+                            {% if model.admin_url %}
+                                <th scope="row"><a href="{{ model.admin_url }}">{{ model.name }}</a></th>
+                            {% else %}
+                                <th scope="row">{{ model.name }}</th>
+                            {% endif %}
+
+                            {% if model.add_url %}
+                                <td><a href="{{ model.add_url }}" class="addlink">{% translate 'Add' %}</a></td>
+                            {% else %}
+                                <td>&nbsp;</td>
+                            {% endif %}
+
+                            {% if model.admin_url %}
+                                {% if model.view_only %}
+                                    <td><a href="{{ model.admin_url }}" class="viewlink">{% translate 'View' %}</a></td>
+                                {% else %}
+                                    <td><a href="{{ model.admin_url }}" class="changelink">{% translate 'Change' %}</a></td>
+                                {% endif %}
+                            {% else %}
+                                <td>&nbsp;</td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% endfor %}
+        
+        <!-- Raporlar Modülü (Custom) - Modüllerin SONUNA ekle -->
+        <div class="app-reports module">
+            <table>
+                <caption>
+                    <a href="#" class="section" title="Raporlar">Raporlar</a>
+                </caption>
+                <tbody>
+                    <tr class="model-classroomavailability">
+                        <th scope="row">
+                            <a href="{% url 'reports:classroom_availability' %}" target="_blank">
+                                Boş Derslik Arama
+                            </a>
+                        </th>
+                        <td>&nbsp;</td>
+                        <td>
+                            <a href="{% url 'reports:classroom_availability' %}" 
+                               class="viewlink" 
+                               target="_blank">
+                                Görüntüle
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+    {% else %}
+        <p>{% translate "You don't have permission to view or edit anything." %}</p>
+    {% endif %}
+</div>
+
+<style>
+    /* Raporlar modülü styling */
+    .app-reports caption {
+        background: #417690;
+    }
+    
+    .app-reports caption a {
+        color: white;
+        font-weight: 600;
+    }
+    
+    .app-reports tr:hover {
+        background: #f9f9f9;
+    }
+    
+    .app-reports .viewlink {
+        background: #417690;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.2s;
+    }
+    
+    .app-reports .viewlink:hover {
+        background: #2e5266;
+        color: white;
+    }
+</style>
+{% endblock %}

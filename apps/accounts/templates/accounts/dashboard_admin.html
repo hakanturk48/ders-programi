@@ -1,0 +1,55 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        <h2 class="mb-4">
+            <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+        </h2>
+        
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>Hoş geldiniz, {{ user.get_full_name }}!</strong>
+            Bu sayfa AŞAMA 3'te detaylandırılacaktır.
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card mb-3">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-3x mb-3 text-primary"></i>
+                        <h5>Kullanıcı Yönetimi</h5>
+                        <a href="/admin/accounts/customuser/" class="btn btn-primary btn-sm" target="_blank">
+                            Kullanıcıları Yönet
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card mb-3">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-alt fa-3x mb-3 text-success"></i>
+                        <h5>Ders Programları</h5>
+                        <a href="/admin/schedule/schedule/" class="btn btn-success btn-sm" target="_blank">
+                            Programları Yönet
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card mb-3">
+                    <div class="card-body text-center">
+                        <i class="fas fa-cog fa-3x mb-3 text-secondary"></i>
+                        <h5>Sistem Ayarları</h5>
+                        <a href="/admin/" class="btn btn-secondary btn-sm" target="_blank">
+                            Admin Paneli
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

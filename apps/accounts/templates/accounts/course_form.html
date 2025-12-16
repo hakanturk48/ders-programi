@@ -1,0 +1,702 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Admin Benzeri Koyu Tema */
+    body {
+        background: #0f1419;
+        color: #fff;
+    }
+    
+    .admin-header {
+        background: #417690;
+        color: white;
+        padding: 15px 20px;
+        margin: -20px -20px 20px -20px;
+    }
+    
+    .admin-header h2 {
+        margin: 0 0 5px 0;
+        font-size: 20px;
+        font-weight: normal;
+    }
+    
+    .admin-header .breadcrumb {
+        font-size: 12px;
+        opacity: 0.9;
+    }
+    
+    .admin-header .breadcrumb a {
+        color: white;
+        text-decoration: none;
+    }
+    
+    .admin-header .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    
+    .info-box {
+        background: #d1ecf1;
+        color: #0c5460;
+        padding: 12px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+    
+    .form-section {
+        background: #1a1f2b;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+    
+    .form-section-header {
+        background: #2d3748;
+        padding: 12px 20px;
+        border-radius: 4px 4px 0 0;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .form-section-header.primary {
+        background: #417690;
+    }
+    
+    .form-section-header.success {
+        background: #28a745;
+    }
+    
+    .form-section-header.info {
+        background: #17a2b8;
+    }
+    
+    .form-section-body {
+        padding: 20px;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        flex: 1;
+    }
+    
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        color: #8b92a1;
+        margin-bottom: 5px;
+    }
+    
+    .form-group label .required {
+        color: #dc3545;
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        background: #2d3748;
+        border: 1px solid #4a5568;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #79aec8;
+        background: #384152;
+    }
+    
+    .form-group input[readonly] {
+        background: #1a1f2b;
+        color: #6c757d;
+    }
+    
+    .form-actions {
+        background: #1a1f2b;
+        padding: 15px 20px;
+        border-radius: 4px;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-admin {
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-save {
+        background: #70bf2b;
+        color: white;
+    }
+    
+    .btn-save:hover {
+        background: #7ecf3b;
+    }
+    
+    .btn-save-continue {
+        background: #417690;
+        color: white;
+    }
+    
+    .btn-save-continue:hover {
+        background: #5289a8;
+    }
+    
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-cancel:hover {
+        background: #7a8491;
+    }
+    
+    .btn-add-section {
+        background: #28a745;
+        color: white;
+        padding: 8px 15px;
+        font-size: 12px;
+    }
+    
+    .btn-add-section:hover {
+        background: #32b351;
+    }
+    
+    .help-text {
+        font-size: 11px;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+    
+    /* Inline Sections Table */
+    .sections-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    
+    .sections-table thead {
+        background: #2d3748;
+    }
+    
+    .sections-table thead th {
+        padding: 10px;
+        text-align: left;
+        font-size: 12px;
+        color: #8b92a1;
+        border-bottom: 2px solid #4a5568;
+    }
+    
+    .sections-table tbody tr {
+        border-bottom: 1px solid #2d3748;
+    }
+    
+    .sections-table tbody td {
+        padding: 10px;
+        font-size: 13px;
+    }
+    
+    .sections-table input,
+    .sections-table select {
+        width: 100%;
+        background: #2d3748;
+        border: 1px solid #4a5568;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+    
+    .sections-table input::placeholder {
+        color: #6c757d;
+    }
+    
+    .sections-table input:focus,
+    .sections-table select:focus {
+        outline: none;
+        border-color: #79aec8;
+        background: #384152;
+    }
+    
+    .sections-table input[type="checkbox"] {
+        width: auto;
+    }
+    
+    .btn-remove-section {
+        background: #dc3545;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 3px;
+        font-size: 11px;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-remove-section:hover {
+        background: #c82333;
+    }
+    
+    .section-row {
+        animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Select2 Koyu Tema Override */
+    .select2-container {
+        z-index: 9999 !important;
+    }
+    
+    .select2-container--default .select2-selection--single,
+    .select2-container--bootstrap-5 .select2-selection {
+        background-color: #2d3748 !important;
+        border: 1px solid #4a5568 !important;
+        color: white !important;
+    }
+    
+    .select2-container--bootstrap-5 .select2-selection--single {
+        background-color: #2d3748 !important;
+        height: 38px !important;
+    }
+    
+    .select2-container--default .select2-selection--single {
+        background-color: #2d3748 !important;
+        height: 38px !important;
+        line-height: 36px !important;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: white !important;
+        line-height: 36px !important;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+    }
+    
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border-color: #8b92a1 transparent transparent transparent !important;
+    }
+    
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+        border-color: transparent transparent #8b92a1 transparent !important;
+    }
+    
+    .select2-container--bootstrap-5 .select2-selection__rendered {
+        color: white !important;
+        line-height: 36px !important;
+    }
+    
+    .select2-container--bootstrap-5 .select2-selection__placeholder {
+        color: #8b92a1 !important;
+    }
+    
+    .select2-dropdown {
+        background-color: #2d3748 !important;
+        border: 1px solid #4a5568 !important;
+    }
+    
+    .select2-search--dropdown .select2-search__field {
+        background-color: #1a1f2b !important;
+        border: 1px solid #4a5568 !important;
+        color: white !important;
+    }
+    
+    .select2-results__option {
+        background-color: #2d3748 !important;
+        color: white !important;
+    }
+    
+    .select2-results__option--highlighted {
+        background-color: #417690 !important;
+        color: white !important;
+    }
+    
+    .select2-results__option[aria-selected="true"] {
+        background-color: #384152 !important;
+    }
+    
+    .select2-container--bootstrap-5 .select2-selection__clear {
+        color: #dc3545 !important;
+    }
+    
+    .select2-container--bootstrap-5 .select2-selection__arrow b {
+        border-color: #8b92a1 transparent transparent transparent !important;
+    }
+    
+    .select2-container--bootstrap-5.select2-container--open .select2-selection__arrow b {
+        border-color: transparent transparent #8b92a1 transparent !important;
+    }
+</style>
+
+<div class="admin-header">
+    <h2>{% if is_edit %}Ders değiştir{% else %}Ders ekle{% endif %}</h2>
+    <div class="breadcrumb">
+        <a href="{% url 'accounts:dashboard' %}">Giriş</a> › 
+        <a href="{% url 'accounts:user_course_list' program.id %}">Dersler</a> › 
+        <a href="{% url 'accounts:user_course_list' program.id %}">Dersler</a> › 
+        {% if is_edit %}Ders değiştir{% else %}Ders ekle{% endif %}
+    </div>
+</div>
+
+<div class="info-box">
+    <strong>Program:</strong> {{ program.name }}
+</div>
+
+<form method="post" id="courseForm">
+    {% csrf_token %}
+    
+    <!-- Temel Bilgiler -->
+    <div class="form-section">
+        <div class="form-section-header primary">
+            Temel Bilgiler
+        </div>
+        <div class="form-section-body">
+            <div class="form-row">
+                <div class="form-group" style="flex: 0 0 200px;">
+                    <label>
+                        Ders Kodu <span class="required">*</span>
+                    </label>
+                    <input type="text" name="code" value="{{ course.code }}" 
+                           {% if is_edit %}readonly{% endif %} required>
+                    <div class="help-text">Örn: ATA101, BIL201</div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        Ders Adı <span class="required">*</span>
+                    </label>
+                    <input type="text" name="name" value="{{ course.name }}" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Yarıyıl</label>
+                    <select name="semester">
+                        <option value="">----------</option>
+                        {% for i in "12345678" %}
+                        <option value="{{ forloop.counter }}" 
+                                {% if course.semester == forloop.counter %}selected{% endif %}>
+                            {{ forloop.counter }}. Yarıyıl
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ders Türü</label>
+                    <select name="course_type">
+                        {% for value, label in course_types %}
+                        <option value="{{ value }}" 
+                                {% if course.course_type == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Program</label>
+                    <select disabled>
+                        <option>{{ program.name }}</option>
+                    </select>
+                    <div class="help-text">Program otomatik atanmıştır</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ders Detayları -->
+    <div class="form-section">
+        <div class="form-section-header info">
+            Ders Detayları
+        </div>
+        <div class="form-section-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Teorik Saat</label>
+                    <input type="number" name="theory_hours" 
+                           value="{{ course.theory_hours|default:0 }}" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Uygulama Saati</label>
+                    <input type="number" name="practice_hours" 
+                           value="{{ course.practice_hours|default:0 }}" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Kredi</label>
+                    <input type="number" name="credit" 
+                           value="{{ course.credit|default:0 }}" min="0">
+                </div>
+                <div class="form-group">
+                    <label>AKTS</label>
+                    <input type="number" name="ects" 
+                           value="{{ course.ects|default:0 }}" min="0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DERS ŞUBELERİ (Inline) -->
+    <div class="form-section">
+        <div class="form-section-header success">
+            Ders Şubeleri
+            {% if not is_edit %}
+            <button type="button" class="btn-admin btn-add-section" onclick="addSection()">
+                + Başka bir Ders Şubesi ekle
+            </button>
+            {% else %}
+            <a href="{% url 'accounts:user_section_create' program.id course.id %}" 
+               class="btn-admin btn-add-section" style="text-decoration: none;">
+                + Başka bir Ders Şubesi ekle
+            </a>
+            {% endif %}
+        </div>
+        <div class="form-section-body">
+            {% if not is_edit %}
+            <div class="help-text" style="margin-bottom: 15px;">
+                Derse ait şubeleri buradan ekleyebilirsiniz. Her şube için öğretim elemanı, kontenjan ve diğer bilgileri giriniz.
+            </div>
+            {% else %}
+            <div class="help-text" style="margin-bottom: 15px;">
+                Mevcut şubeler aşağıda listelenmektedir. Şube düzenlemek için "Şubeyi düzenle" linkine tıklayın. Yeni şube eklemek için yukarıdaki butonu kullanın.
+            </div>
+            {% endif %}
+            
+            <div style="overflow-x: auto;">
+                <table class="sections-table" id="sectionsTable">
+                    <thead>
+                        <tr>
+                            <th>ŞUBE <span class="required">*</span></th>
+                            <th>ÖĞRETİM ELEMANI <span class="required">*</span></th>
+                            <th>AKADEMİK DÖNEM <span class="required">*</span></th>
+                            <th>KONTENJAN</th>
+                            <th>DERS YÜKÜ SIFIRLA</th>
+                            <th>UZAKTAN EĞİTİM</th>
+                            <th>SİL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sectionsBody">
+                        <!-- Şubeler buraya eklenecek -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Durum -->
+    <div class="form-section">
+        <div class="form-section-header success">
+            Durum
+        </div>
+        <div class="form-section-body">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" name="is_active" checked style="width: auto;">
+                <span>Aktif</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Butonlar -->
+    <div class="form-actions">
+        <button type="submit" class="btn-admin btn-save">
+            Kaydet
+        </button>
+        <button type="submit" name="save_continue" class="btn-admin btn-save-continue">
+            Kaydet ve başka bir tane daha ekle
+        </button>
+        <button type="submit" name="save_edit" class="btn-admin btn-save-continue">
+            Kaydet ve düzenlemeye devam et
+        </button>
+        <a href="{% url 'accounts:user_course_list' program.id %}" class="btn-admin btn-cancel">
+            İptal
+        </a>
+    </div>
+</form>
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<!-- jQuery & Select2 JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+// Öğretim elemanları listesi
+const instructors = [
+    {% for instructor in instructors %}
+    {
+        id: {{ instructor.id }},
+        text: '{{ instructor.get_title_display }} {{ instructor.first_name }} {{ instructor.last_name }} ({{ instructor.academic_unit.code }})'
+    },
+    {% endfor %}
+];
+
+// Akademik dönemler listesi
+const academicPeriods = [
+    {% for period in academic_periods %}
+    {
+        id: {{ period.id }},
+        text: '{{ period }}'
+    },
+    {% endfor %}
+];
+
+// Şube tanımları listesi
+const sectionDefinitions = [
+    {% for section in section_definitions %}
+    {
+        id: {{ section.id }},
+        text: '{{ section.name }}'
+    },
+    {% endfor %}
+];
+
+let sectionCounter = 0;
+
+function addSection() {
+    sectionCounter++;
+    const tbody = document.getElementById('sectionsBody');
+    const row = document.createElement('tr');
+    row.className = 'section-row';
+    row.id = 'section-' + sectionCounter;
+    
+    row.innerHTML = `
+        <td>
+            <select name="sections[${sectionCounter}][section_name]" required>
+                <option value="">-- Şube Seçiniz --</option>
+                ${sectionDefinitions.map(s => `<option value="${s.id}">${s.text}</option>`).join('')}
+            </select>
+        </td>
+        <td>
+            <select name="sections[${sectionCounter}][instructor]" 
+                    class="instructor-select-${sectionCounter}" required>
+                <option value="">-- Seçiniz --</option>
+                ${instructors.map(i => `<option value="${i.id}">${i.text}</option>`).join('')}
+            </select>
+        </td>
+        <td>
+            <select name="sections[${sectionCounter}][academic_period]" required>
+                <option value="">-- Seçiniz --</option>
+                ${academicPeriods.map(p => `<option value="${p.id}">${p.text}</option>`).join('')}
+            </select>
+        </td>
+        <td>
+            <input type="number" name="sections[${sectionCounter}][quota]" 
+                   value="40" min="1" required>
+        </td>
+        <td style="text-align: center;">
+            <input type="checkbox" name="sections[${sectionCounter}][reset_load]">
+        </td>
+        <td style="text-align: center;">
+            <input type="checkbox" name="sections[${sectionCounter}][is_online]">
+        </td>
+        <td>
+            <button type="button" class="btn-remove-section" onclick="removeSection(${sectionCounter})">
+                Sil
+            </button>
+        </td>
+    `;
+    
+    tbody.appendChild(row);
+    
+    // Select2 initialize
+    $(`.instructor-select-${sectionCounter}`).select2({
+        placeholder: '-- Öğretim elemanı seçiniz --',
+        allowClear: true,
+        width: '100%'
+    });
+}
+
+function removeSection(id) {
+    const row = document.getElementById('section-' + id);
+    if (row) {
+        row.remove();
+    }
+}
+
+// Sayfa yüklendiğinde ilk şubeyi ekle
+document.addEventListener('DOMContentLoaded', function() {
+    {% if is_edit and existing_sections %}
+        // Düzenleme modunda mevcut şubeleri yükle
+        {% for section in existing_sections %}
+        sectionCounter++;
+        const tbody = document.getElementById('sectionsBody');
+        const row = document.createElement('tr');
+        row.className = 'section-row';
+        row.id = 'section-' + sectionCounter;
+        
+        row.innerHTML = `
+            <td>
+                <input type="text" value="{{ section.section_name.name }}" readonly style="background: #1a1f2b; color: #6c757d;">
+                <div class="help-text">Şube adı değiştirilemez. Silip yeniden ekleyebilirsiniz.</div>
+            </td>
+            <td>
+                <input type="text" value="{{ section.instructor.get_title_display }} {{ section.instructor.first_name }} {{ section.instructor.last_name }}" readonly style="background: #1a1f2b; color: #6c757d;">
+                <div class="help-text">
+                    <a href="{% url 'accounts:user_section_edit' program.id course.id section.id %}" style="color: #79aec8;">
+                        Şubeyi düzenle
+                    </a>
+                </div>
+            </td>
+            <td>
+                <input type="text" value="{{ section.academic_period }}" readonly style="background: #1a1f2b; color: #6c757d;">
+            </td>
+            <td>
+                <input type="text" value="{{ section.quota }}" readonly style="background: #1a1f2b; color: #6c757d;">
+            </td>
+            <td style="text-align: center;">
+                <input type="checkbox" {% if section.reset_load %}checked{% endif %} disabled>
+            </td>
+            <td style="text-align: center;">
+                <input type="checkbox" {% if section.is_online %}checked{% endif %} disabled>
+            </td>
+            <td>
+                <a href="{% url 'accounts:user_section_delete' program.id course.id section.id %}" 
+                   class="btn-remove-section" style="text-decoration: none;">
+                    Sil
+                </a>
+            </td>
+        `;
+        
+        tbody.appendChild(row);
+        {% endfor %}
+    {% else %}
+        // Yeni ders - boş şube ekle
+        addSection();
+    {% endif %}
+});
+
+// Form submit validation
+document.getElementById('courseForm').addEventListener('submit', function(e) {
+    {% if not is_edit %}
+    const tbody = document.getElementById('sectionsBody');
+    if (tbody.children.length === 0) {
+        e.preventDefault();
+        alert('En az bir şube eklemelisiniz!');
+        return false;
+    }
+    {% endif %}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-users"></i>
+                    {% if is_edit %}Şube Düzenle{% else %}Yeni Şube Ekle{% endif %}
+                </h2>
+                <a href="{% url 'accounts:user_course_detail' program.id course.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Geri
+                </a>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Ders:</strong> {{ course.code }} - {{ course.name }}
+            </div>
+
+            <!-- Form -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Şube Bilgileri -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-primary text-white">
+                                Şube Bilgileri
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Şube Adı *</label>
+                                        <input type="text" name="section_name" class="form-control" 
+                                               value="{{ section.section_name }}" 
+                                               {% if is_edit %}readonly{% endif %}
+                                               placeholder="A, B, C, vb."
+                                               required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Kontenjan</label>
+                                        <input type="number" name="quota" class="form-control" 
+                                               value="{{ section.quota|default:40 }}" 
+                                               min="1"
+                                               required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Öğretim Elemanı -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                Öğretim Elemanı Seçimi *
+                            </div>
+                            <div class="card-body">
+                                <select name="instructor" class="form-select instructor-select" required>
+                                    <option value="">-- Öğretim Elemanı Seçiniz --</option>
+                                    {% for instructor in instructors %}
+                                    <option value="{{ instructor.id }}" 
+                                            {% if section.instructor.id == instructor.id %}selected{% endif %}>
+                                        {{ instructor.get_title_display }} 
+                                        {{ instructor.first_name }} 
+                                        {{ instructor.last_name }}
+                                        ({{ instructor.academic_unit.code }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Akademik Dönem -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-info text-white">
+                                Akademik Dönem *
+                            </div>
+                            <div class="card-body">
+                                <select name="academic_period" class="form-select" required>
+                                    <option value="">-- Akademik Dönem Seçiniz --</option>
+                                    {% for period in academic_periods %}
+                                    <option value="{{ period.id }}" 
+                                            {% if section.academic_period.id == period.id %}selected{% endif %}>
+                                        {{ period }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Ek Özellikler -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-warning">
+                                Ek Özellikler
+                            </div>
+                            <div class="card-body">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="reset_load" class="form-check-input" 
+                                           id="reset_load"
+                                           {% if section.reset_load %}checked{% endif %}>
+                                    <label class="form-check-label" for="reset_load">
+                                        Ders Yükü Sıfırlanacak mı?
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_online" class="form-check-input" 
+                                           id="is_online"
+                                           {% if section.is_online %}checked{% endif %}>
+                                    <label class="form-check-label" for="is_online">
+                                        Uzaktan Eğitim mi?
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Butonlar -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i>
+                                {% if is_edit %}Güncelle{% else %}Kaydet{% endif %}
+                            </button>
+                            <a href="{% url 'accounts:user_course_detail' program.id course.id %}" 
+                               class="btn btn-outline-secondary">
+                                İptal
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<!-- jQuery & Select2 JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    $('.instructor-select').select2({
+        placeholder: '-- Öğretim elemanı seçiniz --',
+        allowClear: true,
+        width: '100%'
+    });
+});
+</script>
+{% endblock %}

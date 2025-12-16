@@ -1,0 +1,56 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Şubeyi Sil
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6>Silmek istediğiniz şube:</h6>
+                        <p class="mb-1"><strong>Ders:</strong> {{ course.code }} - {{ course.name }}</p>
+                        <p class="mb-1"><strong>Şube:</strong> {{ section.section_name }}</p>
+                        <p class="mb-1">
+                            <strong>Öğretim Elemanı:</strong> 
+                            {{ section.instructor.get_title_display }} 
+                            {{ section.instructor.first_name }} 
+                            {{ section.instructor.last_name }}
+                        </p>
+                        <p class="mb-1"><strong>Dönem:</strong> {{ section.academic_period }}</p>
+                        {% if schedule_count > 0 %}
+                        <p class="mb-0 text-danger">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <strong>Uyarı:</strong> Bu şubenin {{ schedule_count }} ders programı kaydı var. 
+                            Şube silindiğinde tüm ders programı kayıtları da silinecektir!
+                        </p>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-danger mb-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Bu işlem geri alınamaz!</strong>
+                    </p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash"></i> Evet, Sil
+                            </button>
+                            <a href="{% url 'accounts:user_course_detail' program.id course.id %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> İptal
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

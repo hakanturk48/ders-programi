@@ -1,0 +1,401 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<style>
+    /* Admin Benzeri Koyu Tema */
+    body {
+        background: #0f1419;
+        color: #fff;
+    }
+    
+    .admin-header {
+        background: #417690;
+        color: white;
+        padding: 15px 20px;
+        margin: -20px -20px 20px -20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .admin-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: normal;
+    }
+    
+    .admin-header .subtitle {
+        font-size: 13px;
+        opacity: 0.9;
+        margin-top: 5px;
+    }
+    
+    .admin-header .actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-admin {
+        background: #4a5568;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-admin:hover {
+        background: #5a6678;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-admin-add {
+        background: #70bf2b;
+    }
+    
+    .btn-admin-add:hover {
+        background: #7ecf3b;
+    }
+    
+    .filters-bar {
+        background: #1a1f2b;
+        padding: 15px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 15px;
+        align-items: end;
+        flex-wrap: wrap;
+    }
+    
+    .filter-group {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .filter-group label {
+        display: block;
+        font-size: 12px;
+        color: #8b92a1;
+        margin-bottom: 5px;
+    }
+    
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        background: #2d3748;
+        border: 1px solid #4a5568;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+    
+    .filter-group button {
+        padding: 9px 20px;
+    }
+    
+    .results-info {
+        background: #1a1f2b;
+        padding: 10px 20px;
+        border-radius: 4px 4px 0 0;
+        font-size: 13px;
+        color: #8b92a1;
+    }
+    
+    .results-info .count-badge {
+        background: #417690;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 3px;
+        font-weight: 600;
+    }
+    
+    .admin-table-wrapper {
+        background: #1a1f2b;
+        border-radius: 0 0 4px 4px;
+        overflow-x: auto;
+    }
+    
+    .admin-table {
+        width: 100%;
+        background: #1a1f2b;
+        border-collapse: collapse;
+    }
+    
+    .admin-table thead {
+        background: #2d3748;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    
+    .admin-table thead th {
+        padding: 12px 15px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: #8b92a1;
+        border-bottom: 2px solid #4a5568;
+        white-space: nowrap;
+    }
+    
+    .admin-table tbody tr {
+        border-bottom: 1px solid #2d3748;
+    }
+    
+    .admin-table tbody tr:hover {
+        background: #242936;
+    }
+    
+    .admin-table tbody td {
+        padding: 12px 15px;
+        font-size: 13px;
+        color: #e5e7eb;
+    }
+    
+    .admin-table tbody td a {
+        color: #79aec8;
+        text-decoration: none;
+    }
+    
+    .admin-table tbody td a:hover {
+        color: #9ec8e0;
+        text-decoration: underline;
+    }
+    
+    .badge-time {
+        background: #17a2b8;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 3px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .badge-day {
+        background: #6c757d;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .action-icons {
+        display: flex;
+        gap: 5px;
+    }
+    
+    .action-icon {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        text-decoration: none;
+        transition: all 0.2s;
+        font-size: 12px;
+    }
+    
+    .action-icon-edit {
+        background: #ffc107;
+        color: #000;
+    }
+    
+    .action-icon-edit:hover {
+        background: #ffca2c;
+        color: #000;
+    }
+    
+    .action-icon-delete {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .action-icon-delete:hover {
+        background: #e4606d;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #1a1f2b;
+        border-radius: 4px;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #4a5568;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h5 {
+        color: #8b92a1;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+    
+    .back-link {
+        margin-top: 20px;
+    }
+</style>
+
+<div class="admin-header">
+    <div>
+        <h2><i class="fas fa-calendar-alt"></i> Ders Programları</h2>
+        <div class="subtitle">
+            <strong>{{ program.name }}</strong> - {{ program.academic_unit.name }}
+        </div>
+    </div>
+    <div class="actions">
+        <a href="{% url 'schedule:table' program.id %}" class="btn-admin">
+            <i class="fas fa-table"></i> Tablo Görünümü
+        </a>
+        {% if user_permission.can_edit %}
+        <a href="{% url 'accounts:schedule_create' program.id %}" class="btn-admin btn-admin-add">
+            <i class="fas fa-plus"></i> Yeni Ders Programı
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtreler -->
+<div class="filters-bar">
+    <div class="filter-group">
+        <label>Akademik Dönem</label>
+        <select name="period" class="form-select" onchange="window.location.href='?period=' + this.value + '&day={{ selected_day }}'">
+            <option value="">Tümü</option>
+            {% for period in academic_periods %}
+            <option value="{{ period.id }}" {% if selected_period == period.id|stringformat:"s" %}selected{% endif %}>
+                {{ period.year }} - {{ period.get_semester_display }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Gün</label>
+        <select name="day" class="form-select" onchange="window.location.href='?period={{ selected_period }}&day=' + this.value">
+            <option value="">Tüm Günler</option>
+            {% for day_value, day_label in days %}
+            <option value="{{ day_value }}" {% if selected_day == day_value %}selected{% endif %}>
+                {{ day_label }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>&nbsp;</label>
+        <a href="{% url 'accounts:schedule_list' program.id %}" class="btn-admin" style="display: block; text-align: center;">
+            <i class="fas fa-times"></i> Filtreleri Temizle
+        </a>
+    </div>
+</div>
+
+<!-- Sonuç Sayısı -->
+<div class="results-info">
+    <span class="count-badge">{{ total_count }}</span> ders programı listeleniyor
+</div>
+
+<!-- Tablo -->
+{% if schedules %}
+<div class="admin-table-wrapper">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Ders Kodu</th>
+                <th>Ders Adı</th>
+                <th>Şube</th>
+                <th>Öğretim Elemanı</th>
+                <th>Gün</th>
+                <th>Saat</th>
+                <th>Derslik</th>
+                <th>Bina</th>
+                <th>Kampüs</th>
+                <th>Dönem</th>
+                {% if user_permission.can_edit or user_permission.can_delete %}
+                <th>İşlemler</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for schedule in schedules %}
+            <tr>
+                <td><strong>{{ schedule.course_section.course.code }}</strong></td>
+                <td>{{ schedule.course_section.course.name }}</td>
+                <td>{{ schedule.course_section.section_name }}</td>
+                <td>
+                    <i class="fas fa-user" style="opacity: 0.5;"></i>
+                    {{ schedule.course_section.instructor.get_short_name }}
+                </td>
+                <td>
+                    <span class="badge-day">{{ schedule.get_day_display }}</span>
+                </td>
+                <td>
+                    <span class="badge-time">{{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}</span>
+                </td>
+                <td>
+                    <i class="fas fa-door-open" style="opacity: 0.5;"></i>
+                    {{ schedule.classroom.name }}
+                </td>
+                <td>{{ schedule.building.name }}</td>
+                <td>{{ schedule.campus.name }}</td>
+                <td>{{ schedule.academic_period }}</td>
+                {% if user_permission.can_edit or user_permission.can_delete %}
+                <td>
+                    <div class="action-icons">
+                        {% if user_permission.can_edit %}
+                        <a href="{% url 'accounts:schedule_edit' program.id schedule.id %}" 
+                           class="action-icon action-icon-edit" title="Düzenle">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% endif %}
+                        {% if user_permission.can_delete %}
+                        <a href="{% url 'accounts:schedule_delete' program.id schedule.id %}" 
+                           class="action-icon action-icon-delete" title="Sil"
+                           onclick="return confirm('Bu ders programını silmek istediğinizden emin misiniz?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-calendar-times"></i>
+    <h5>Henüz ders programı bulunmuyor</h5>
+    <p>
+        {% if user_permission.can_edit %}
+        Yeni ders programı eklemek için yukarıdaki "YENİ DERS PROGRAMI" butonunu kullanın.
+        {% else %}
+        Bu programa henüz ders programı eklenmemiş.
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+
+<div class="back-link">
+    <a href="{% url 'accounts:dashboard' %}" class="btn-admin">
+        <i class="fas fa-home"></i> Ana Sayfa
+    </a>
+</div>
+{% endblock %}
